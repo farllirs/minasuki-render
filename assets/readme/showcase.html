@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 720px;
+    background: #f6f2e9; color: #1c1508;
+    font-family: Inter;
+    position: relative; overflow: hidden;
+    padding: 48px 56px;
+  }
+  .grid {
+    position: absolute; left: 0; top: 0; width: 1200px; height: 720px;
+    background-image:
+      linear-gradient(rgba(28,21,8,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(28,21,8,.045) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .cm { position: absolute; background: #1c1508; opacity: .28; }
+  .ch { width: 18px; height: 1px; }
+  .cv { width: 1px; height: 18px; }
+  .page { position: relative; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; }
+  h2 { margin: 0; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -1.4px; }
+  h2 em { font-style: normal; color: #d97706; }
+  .kicker {
+    font-family: "JetBrains Mono"; font-size: 13px; font-weight: 700;
+    letter-spacing: 1.6px; color: #8a7758; text-transform: uppercase;
+    padding-bottom: 4px;
+  }
+  .sub { margin: 10px 0 0; font-size: 19px; line-height: 1.5; color: #6f5d42; }
+  .grid2 { display: flex; gap: 24px; margin-top: 26px; }
+  .col { width: 660px; }
+  .side { width: 404px; }
+  .cap {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: "JetBrains Mono"; font-size: 13px; font-weight: 700;
+    letter-spacing: 1.5px; color: #8a7758; text-transform: uppercase;
+  }
+  .cap b { color: #1c1508; }
+  .shot {
+    display: block; width: 660px; height: 220px; margin-top: 8px;
+    border-radius: 9px; object-fit: cover;
+    box-shadow: 0 16px 34px rgba(28,21,8,.14);
+  }
+  .shot.tall { width: 404px; height: 252px; }
+  .gap { height: 18px; }
+  .panel {
+    margin-top: 18px; height: 221px; padding: 18px 20px;
+    background: #fbf6e8; border: 1px solid rgba(28,21,8,.16);
+    border-radius: 9px;
+  }
+  .panel h3 {
+    margin: 0 0 12px; font-family: "JetBrains Mono"; font-size: 12px;
+    font-weight: 700; letter-spacing: 1.8px; color: #8a7758;
+  }
+  .rows { display: grid; grid-template-columns: 86px 1fr; row-gap: 9px; }
+  .rows .k {
+    font-family: "JetBrains Mono"; font-size: 11px; font-weight: 700;
+    letter-spacing: 1.1px; color: #9c8766; padding-top: 2px;
+  }
+  .rows .v { font-size: 15px; color: #2a2011; }
+  .panel .note {
+    margin-top: 14px; padding-top: 11px; border-top: 1px solid rgba(28,21,8,.12);
+    font-family: "JetBrains Mono"; font-size: 12px; letter-spacing: .7px;
+    color: #d97706; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <div class="cm ch" style="left:28px;top:28px;"></div>
+  <div class="cm cv" style="left:28px;top:28px;"></div>
+  <div class="cm ch" style="left:1154px;top:28px;"></div>
+  <div class="cm cv" style="left:1171px;top:28px;"></div>
+  <div class="cm ch" style="left:28px;top:691px;"></div>
+  <div class="cm cv" style="left:28px;top:674px;"></div>
+  <div class="cm ch" style="left:1154px;top:691px;"></div>
+  <div class="cm cv" style="left:1171px;top:674px;"></div>
+
+  <div class="page">
+    <div class="head">
+      <div>
+        <h2>Salidas <em>reales</em>.</h2>
+        <p class="sub">Tres plantillas renderizadas por el motor desde HTML. Sin capturas ni retoques.</p>
+      </div>
+      <div class="kicker">3 plantillas · 0 warnings</div>
+    </div>
+
+    <div class="grid2">
+      <div class="col">
+        <div class="cap"><span><b>01</b> / welcome</span><span>900 × 300</span></div>
+        <img class="shot" src="examples/out/welcome.png" alt="Plantilla de bienvenida 900 por 300">
+        <div class="gap"></div>
+        <div class="cap"><span><b>02</b> / level up</span><span>900 × 300</span></div>
+        <img class="shot" src="examples/out/levelup.png" alt="Plantilla de subida de nivel 900 por 300">
+      </div>
+
+      <div class="side">
+        <div class="cap"><span><b>03</b> / perfil</span><span>960 × 600</span></div>
+        <img class="shot tall" src="examples/out/perfil.png" alt="Plantilla de perfil 960 por 600">
+        <div class="panel">
+          <h3>FICHA DE RENDER</h3>
+          <div class="rows">
+            <span class="k">MOTOR</span><span class="v">Yoga + resvg (WASM)</span>
+            <span class="k">FUENTES</span><span class="v">12 TTF incluidas</span>
+            <span class="k">SALIDA</span><span class="v">7 formatos</span>
+            <span class="k">PRUEBAS</span><span class="v">36 unitarias · 12 visuales</span>
+          </div>
+          <div class="note">0 binarios nativos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

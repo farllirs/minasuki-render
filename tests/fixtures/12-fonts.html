@@ -1,0 +1,23 @@
+<html><head><style>
+body{margin:0;background:#101014;color:#f4f4f5;font-family:Inter;padding:26px}
+h1{font-size:26px;margin:0 0 4px}
+small{color:#a1a1aa;font-size:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.block{border:1px solid #27272a;background:#18181b;border-radius:12px;padding:14px}
+.lbl{font-size:11px;color:#71717a;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.inter{font-family:Inter;font-size:20px}
+.serif{font-family:"Noto Serif";font-size:20px}
+.mono{font-family:"JetBrains Mono";font-size:18px}
+.bold{font-weight:700}
+.italic{font-style:italic}
+.flex{display:flex;gap:10px;align-items:baseline}
+</style></head><body>
+<h1>Familias y pesos</h1>
+<small>Inter · Noto Serif · JetBrains Mono</small>
+<div class="grid">
+<div class="block"><div class="lbl">Inter</div><div class="inter">Regular</div><div class="inter bold">Bold</div><div class="inter italic">Italic</div><div class="inter bold italic">Bold italic</div></div>
+<div class="block"><div class="lbl">Noto Serif</div><div class="serif">Regular</div><div class="serif bold">Bold</div><div class="serif italic">Italic</div><div class="serif bold italic">Bold italic</div></div>
+<div class="block"><div class="lbl">JetBrains Mono</div><div class="mono">Regular</div><div class="mono bold">Bold</div><div class="mono italic">Italic</div><div class="mono bold italic">Bold italic</div></div>
+<div class="block"><div class="lbl">Mezcla</div><div class="flex"><span class="inter bold">Inter</span><span class="serif italic">Noto</span><span class="mono">Mono</span></div></div>
+</div>
+</body></html>

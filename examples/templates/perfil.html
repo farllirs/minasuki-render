@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 960px; height: 600px;
+    font-family: Inter; color: #fff8e7;
+    background: #120d06;
+  }
+  .banner {
+    height: 198px;
+    background: linear-gradient(120deg, #5a3608 0%, #b45309 48%, #f59e0b 100%);
+  }
+  .banner .orb {
+    position: absolute; border-radius: 999px;
+    background: radial-gradient(circle, rgba(255,255,255,.28), rgba(255,255,255,0));
+  }
+  .o1 { width: 320px; height: 320px; left: 40px; top: -130px; }
+  .o2 { width: 280px; height: 280px; right: 60px; top: -80px; }
+  .content { padding: 0 44px; }
+  .head { display: flex; align-items: flex-end; gap: 24px; margin-top: -62px; }
+  .avatar {
+    width: 132px; height: 132px; border-radius: 999px;
+    background: linear-gradient(160deg, #3a2408, #b45309);
+    border: 5px solid #120d06;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 44px; font-weight: 700; color: #fcd34d;
+    box-shadow: 0 14px 34px rgba(0,0,0,.45);
+  }
+  .ident { padding-bottom: 8px; }
+  .ident h1 { margin: 0; font-size: 34px; font-weight: 700; }
+  .ident h1 span { font-size: 22px; color: #fcd34d; font-weight: 400; margin-left: 6px; }
+  .ident p { margin: 5px 0 0; font-size: 13px; color: #f59e0b; letter-spacing: 1px; }
+  .badges { margin-left: auto; display: flex; gap: 8px; padding-bottom: 12px; }
+  .badge {
+    font-size: 11px; font-weight: 700; letter-spacing: .6px;
+    padding: 7px 12px; border-radius: 999px;
+    background: rgba(245,158,11,.14); color: #fde68a;
+    border: 1px solid rgba(245,158,11,.28);
+  }
+  .badge.hot { background: rgba(251,191,36,.16); color: #fef3c7; border-color: rgba(251,191,36,.32); }
+  .bio { margin: 22px 0 26px; font-size: 15px; line-height: 1.55; color: #d6bd93; width: 640px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .stat {
+    border-radius: 18px; padding: 16px 18px;
+    background: #1e1408; border: 1px solid rgba(255,255,255,.07);
+  }
+  .stat .k { font-size: 10px; letter-spacing: 2px; color: #a88b5e; margin-bottom: 7px; }
+  .stat .v { font-size: 28px; font-weight: 700; }
+  .stat .v small { font-size: 12px; font-weight: 400; color: #c9b08a; margin-left: 4px; }
+  .lower { display: flex; gap: 16px; margin-top: 16px; }
+  .panel {
+    flex: 1; border-radius: 18px; padding: 18px;
+    background: #1e1408; border: 1px solid rgba(255,255,255,.07);
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 12px; letter-spacing: 2px; color: #f59e0b; font-weight: 700; }
+  .level { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 9px; }
+  .level b { font-size: 20px; }
+  .level span { font-size: 12px; color: #c9b08a; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .fill { width: 68%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #fcd34d); }
+  .roles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .role {
+    font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 8px;
+    background: rgba(245,158,11,.12); color: #fde68a; border: 1px solid rgba(245,158,11,.25);
+  }
+  .role.pink { background: rgba(251,191,36,.12); color: #fef3c7; border-color: rgba(251,191,36,.25); }
+  .role.green { background: rgba(180,83,9,.14); color: #fed7aa; border-color: rgba(180,83,9,.28); }
+</style>
+</head>
+<body>
+  <div class="banner">
+    <div class="orb o1"></div>
+    <div class="orb o2"></div>
+  </div>
+  <div class="content">
+    <div class="head">
+      <div class="avatar">S</div>
+      <div class="ident">
+        <h1>Sakura <span>@sakura</span></h1>
+        <p>MIEMBRO DESDE MARZO 2024 · MX</p>
+      </div>
+      <div class="badges">
+        <div class="badge hot">STAFF</div>
+        <div class="badge">PREMIUM</div>
+        <div class="badge">VERIFICADO</div>
+      </div>
+    </div>
+    <p class="bio">Diseñadora y coleccionista de historias. Construyo interfaces bonitas y paso demasiado tiempo eligiendo paletas de color.</p>
+    <div class="stats">
+      <div class="stat"><div class="k">MENSAJES</div><div class="v">12 480</div></div>
+      <div class="stat"><div class="k">NIVEL</div><div class="v">42 <small>/ 50</small></div></div>
+      <div class="stat"><div class="k">REPUTACIÓN</div><div class="v">+ 860</div></div>
+    </div>
+    <div class="lower">
+      <div class="panel">
+        <h2>PROGRESO DE NIVEL</h2>
+        <div class="level"><b>6 800 XP</b><span>10 000 XP</span></div>
+        <div class="bar"><div class="fill"></div></div>
+      </div>
+      <div class="panel">
+        <h2>ROLES</h2>
+        <div class="roles">
+          <div class="role pink">Sakura</div>
+          <div class="role">Dev</div>
+          <div class="role green">Activo</div>
+          <div class="role">Artista</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

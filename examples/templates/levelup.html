@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 900px; height: 300px;
+    font-family: Inter; color: #fff8e7;
+    background: linear-gradient(135deg, #1a1208 0%, #3a2408 52%, #5a3608 100%);
+    padding: 26px 32px;
+  }
+  .card {
+    width: 100%; height: 100%;
+    border-radius: 24px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.11);
+    box-shadow: 0 26px 60px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.09);
+    display: flex; align-items: center; overflow: hidden;
+  }
+  .left {
+    width: 300px; height: 100%; flex-shrink: 0;
+    background: linear-gradient(160deg, rgba(245,158,11,.18), rgba(251,191,36,.10));
+    border-right: 1px solid rgba(255,255,255,.09);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .level-ring {
+    width: 180px; height: 180px; border-radius: 999px; padding: 6px;
+    background: linear-gradient(135deg, #fcd34d, #f59e0b 60%, #b45309);
+    box-shadow: 0 0 44px rgba(245,158,11,.35);
+  }
+  .level-inner {
+    width: 100%; height: 100%; border-radius: 999px;
+    background: #2a1a08; border: 5px solid #1a1208;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .level-inner .num { font-size: 60px; font-weight: 700; line-height: 1; color: #fcd34d; }
+  .level-inner .lbl { font-size: 10px; letter-spacing: 3px; color: #fde68a; margin-top: 6px; }
+  .right { flex: 1; padding: 28px 34px; }
+  .eyebrow { font-size: 11px; letter-spacing: 3px; color: #fcd34d; font-weight: 700; margin-bottom: 7px; }
+  h1 { margin: 0 0 8px; font-size: 40px; font-weight: 700; line-height: 1; }
+  h1 span { color: #fcd34d; }
+  .sub { font-size: 15px; color: #d6bd93; margin: 0 0 20px; }
+  .bar { height: 12px; border-radius: 999px; background: rgba(255,255,255,.09); overflow: hidden; margin-bottom: 9px; }
+  .fill { width: 74%; height: 100%; background: linear-gradient(90deg, #f59e0b, #f59e0b); border-radius: 999px; }
+  .row { display: flex; justify-content: space-between; font-size: 12px; color: #c9b08a; }
+  .row b { color: #fff; }
+  .rewards { display: flex; gap: 10px; margin-top: 18px; }
+  .reward {
+    font-size: 11px; font-weight: 700; color: #fde68a;
+    background: rgba(253,230,138,.10); border: 1px solid rgba(253,230,138,.25);
+    padding: 8px 12px; border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="left">
+      <div class="level-ring"><div class="level-inner"><div class="num">43</div><div class="lbl">NIVEL</div></div></div>
+    </div>
+    <div class="right">
+      <div class="eyebrow">MINASUKI · SUBIDA DE NIVEL</div>
+      <h1>Sakura subió a <span>nivel 43</span></h1>
+      <p class="sub">Sigue participando para desbloquear el siguiente rango.</p>
+      <div class="bar"><div class="fill"></div></div>
+      <div class="row"><span><b>7 420</b> XP ganados</span><span>2 580 XP para el nivel 44</span></div>
+      <div class="rewards">
+        <div class="reward">+ 500 monedas</div>
+        <div class="reward">Rol · Sakura</div>
+        <div class="reward">Sobre semanal</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

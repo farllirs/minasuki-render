@@ -1,0 +1,21 @@
+<html><head><style>
+body{margin:0;background:#f1f5f9;font-family:Inter;color:#0f172a;padding:26px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden}
+th{background:#0f172a;color:#fff;text-align:left;padding:12px 14px;font-size:12px;letter-spacing:.5px}
+td{padding:12px 14px;border-top:1px solid #e2e8f0;font-size:14px}
+tr:nth-child(even) td{background:#f8fafc}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#dcfce7;color:#166534;font-size:11px;font-weight:700}
+.low{background:#fee2e2;color:#991b1b}
+h1{margin:0 0 14px;font-size:24px}
+</style></head><body>
+<h1>Tabla</h1>
+<table>
+<thead><tr><th>Servicio</th><th>Estado</th><th>Latencia</th><th>Región</th></tr></thead>
+<tbody>
+<tr><td>API</td><td><span class="badge">ok</span></td><td>42 ms</td><td>mx-central</td></tr>
+<tr><td>Render</td><td><span class="badge">ok</span></td><td>118 ms</td><td>mx-central</td></tr>
+<tr><td>Cola</td><td><span class="badge low">degradado</span></td><td>640 ms</td><td>us-east</td></tr>
+<tr><td>CDN</td><td><span class="badge">ok</span></td><td>21 ms</td><td>global</td></tr>
+</tbody>
+</table>
+</body></html>

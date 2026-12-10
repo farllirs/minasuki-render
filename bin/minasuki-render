@@ -1,0 +1,33 @@
+#!/bin/sh
+# Lanzador portable del CLI de Minasuki Render.
+#
+# Termux/Android no incluye /usr/bin/env, así que un shebang
+# `#!/usr/bin/env node` falla al ejecutar el enlace que crea npm. /bin/sh
+# existe en Termux, Linux y macOS: resolvemos el enlace real y llamamos a
+# Node con la ruta correcta.
+#
+# En Windows, donde no hay /bin/sh, npm genera el alias
+# `minasuki-render-node`, que usa el shebang estándar de Node.
+set -e
+
+SELF="$0"
+while [ -L "$SELF" ]; do
+  BASE=$(cd -P "$(dirname "$SELF")" 2>/dev/null && pwd)
+  LINK=$(readlink "$SELF")
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *) SELF="$BASE/$LINK" ;;
+  esac
+done
+DIR=$(cd -P "$(dirname "$SELF")" && pwd)
+
+if command -v node >/dev/null 2>&1; then
+  NODE=node
+elif [ -n "${PREFIX:-}" ] && [ -x "$PREFIX/bin/node" ]; then
+  NODE="$PREFIX/bin/node"
+else
+  echo "minasuki-render: no se encontró Node en PATH." >&2
+  exit 127
+fi
+
+exec "$NODE" "$DIR/../src/cli.js" "$@"

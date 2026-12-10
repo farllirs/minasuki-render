@@ -1,0 +1,253 @@
+import opentype from 'opentype.js';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const FONTS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fonts');
+
+const GENERIC_MAP = [
+  [/^(sans-serif|system-ui|-apple-system|segoe ui|roboto|arial|helvetica|verdana|tahoma|trebuchet ms|noto sans|inter)$/i, 'Inter'],
+  [/^(serif|georgia|times|times new roman|noto serif|garamond|palatino)$/i, 'NotoSerif'],
+  [/^(monospace|courier|courier new|consolas|menlo|monaco|jetbrains mono|sf mono)$/i, 'JetBrainsMono'],
+];
+
+const BUNDLED = [
+  { family: 'Inter', weight: 400, style: 'normal', file: 'Inter-Regular.ttf' },
+  { family: 'Inter', weight: 700, style: 'normal', file: 'Inter-Bold.ttf' },
+  { family: 'Inter', weight: 400, style: 'italic', file: 'Inter-Italic.ttf' },
+  { family: 'Inter', weight: 700, style: 'italic', file: 'Inter-BoldItalic.ttf' },
+  { family: 'NotoSerif', weight: 400, style: 'normal', file: 'NotoSerif-Regular.ttf' },
+  { family: 'NotoSerif', weight: 700, style: 'normal', file: 'NotoSerif-Bold.ttf' },
+  { family: 'NotoSerif', weight: 400, style: 'italic', file: 'NotoSerif-Italic.ttf' },
+  { family: 'NotoSerif', weight: 700, style: 'italic', file: 'NotoSerif-BoldItalic.ttf' },
+  { family: 'JetBrainsMono', weight: 400, style: 'normal', file: 'JetBrainsMono-Regular.ttf' },
+  { family: 'JetBrainsMono', weight: 700, style: 'normal', file: 'JetBrainsMono-Bold.ttf' },
+  { family: 'JetBrainsMono', weight: 400, style: 'italic', file: 'JetBrainsMono-Italic.ttf' },
+  { family: 'JetBrainsMono', weight: 700, style: 'italic', file: 'JetBrainsMono-BoldItalic.ttf' },
+];
+
+function parseFamilyList(value) {
+  return String(value || '').split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
+}
+
+export function normalizeWeight(w) {
+  const n = parseInt(w, 10);
+  return Number.isFinite(n) ? n : 400;
+}
+
+export class FontManager {
+  constructor(opts = {}) {
+    this.warnings = opts.warnings || (() => {});
+    this.faces = [];
+    this.cache = new Map();
+    this.measureCache = new Map();
+    this.shapeCache = new Map();
+    this.bundledLoaded = false;
+    this.extraFonts = opts.fonts || [];
+  }
+
+  async init() {
+    this.loadBundled();
+    for (const spec of this.extraFonts) {
+      try { await this.register(spec); } catch (e) { this.warnings({ code: 'font', message: `Fuente no cargada: ${e.message}` }); }
+    }
+  }
+
+  loadBundled() {
+    if (this.bundledLoaded) return;
+    this.bundledLoaded = true;
+    for (const b of BUNDLED) {
+      try {
+        const data = readFileSync(path.join(FONTS_DIR, b.file));
+        this.addFace({ family: b.family, weight: b.weight, style: b.style, data, source: b.file });
+      } catch (e) {
+        this.warnings({ code: 'font-bundled', message: `No se pudo cargar ${b.file}: ${e.message}` });
+      }
+    }
+  }
+
+  addFace({ family, weight = 400, style = 'normal', data, source }) {
+    let buffer;
+    if (data instanceof ArrayBuffer) buffer = data;
+    else if (ArrayBuffer.isView(data)) buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
+    else buffer = data;
+    let font;
+    try { font = opentype.parse(buffer); } catch (e) {
+      this.warnings({ code: 'font-parse', message: `Fuente inválida ${family}: ${e.message}` });
+      return null;
+    }
+    const face = {
+      family,
+      weight: normalizeWeight(weight),
+      style: /italic|oblique/i.test(style) ? 'italic' : 'normal',
+      font,
+      data: buffer,
+      key: `${family}|${weight}|${style}|${this.faces.length}`,
+      syntheticBold: false,
+      syntheticItalic: false,
+    };
+    this.faces.push(face);
+    return face;
+  }
+
+  async register(spec) {
+    const family = spec.name || spec.family;
+    if (!family) throw new Error('registerFont requiere name');
+    let data = spec.data;
+    if (!data && spec.path) data = readFileSync(spec.path);
+    if (!data && spec.url) {
+      const res = await spec.fetchFn?.(spec.url);
+      if (!res) throw new Error(`No se pudo descargar ${spec.url}`);
+      data = res.data;
+    }
+    if (!data) throw new Error('registerFont requiere data, path o url');
+    return this.addFace({ family, weight: spec.weight, style: spec.style, data, source: spec.path || spec.url || 'inline' });
+  }
+
+  async registerFontFace(ff, fetchFn) {
+    let buffer = null;
+    for (const src of ff.srcs || []) {
+      try {
+        if (src.local) continue;
+        let url = src.url;
+        const res = await fetchFn(url);
+        if (!res || res.status >= 400) continue;
+        buffer = res.data;
+        if (src.format === 'woff2' || /\.woff2($|\?)/i.test(url) || (res.contentType || '').includes('woff2')) {
+          try {
+            const { decompress } = await import('wawoff2');
+            const out = await decompress(new Uint8Array(buffer));
+            buffer = out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
+          } catch (e) {
+            this.warnings({ code: 'font-woff2', message: `WOFF2 no se pudo descomprimir (${url}): ${e.message}` });
+            buffer = null;
+            continue;
+          }
+        } else if (src.format === 'woff' || /\.woff($|\?)/i.test(url)) {
+          this.warnings({ code: 'font-woff', message: `WOFF no soportado: ${url}` });
+          continue;
+        } else if (src.format === 'ttc' || /\.ttc($|\?)/i.test(url)) {
+          this.warnings({ code: 'font-ttc', message: `TTC no soportado: ${url}` });
+          continue;
+        }
+        if (buffer) break;
+      } catch (e) {
+        this.warnings({ code: 'font-src', message: `Fuente remota falló (${src.url}): ${e.message}` });
+      }
+    }
+    if (!buffer) {
+      this.warnings({ code: 'font-face', message: `@font-face ${ff.family} sin archivo utilizable` });
+      return;
+    }
+    this.addFace({ family: ff.family, weight: ff.weight, style: ff.style, data: buffer, source: ff.srcs?.[0]?.url });
+  }
+
+  familyFor(familyList) {
+    const names = parseFamilyList(familyList);
+    for (const name of names) {
+      for (const [re, mapped] of GENERIC_MAP) if (re.test(name)) return mapped;
+      const found = this.faces.find(f => f.family.toLowerCase() === name.toLowerCase());
+      if (found) return found.family;
+    }
+    return 'Inter';
+  }
+
+  resolve(familyList, weight = '400', style = 'normal') {
+    const names = parseFamilyList(familyList);
+    const wantItalic = /italic|oblique/i.test(style);
+    const wantWeight = normalizeWeight(weight);
+    const candidates = [];
+    for (const name of names) {
+      let fam = name;
+      for (const [re, mapped] of GENERIC_MAP) if (re.test(name)) fam = mapped;
+      let faces = this.faces.filter(f => f.family.toLowerCase() === fam.toLowerCase());
+      if (!faces.length) continue;
+      candidates.push(...faces);
+      if (candidates.length) break;
+    }
+    if (!candidates.length) {
+      candidates.push(...this.faces.filter(f => f.family === 'Inter'));
+    }
+    if (!candidates.length) return null;
+
+    let pool = candidates.filter(f => f.style === (wantItalic ? 'italic' : 'normal'));
+    if (!pool.length) { pool = candidates.filter(f => f.style === 'normal'); }
+    if (!pool.length) pool = candidates;
+    pool = [...pool].sort((a, b) => Math.abs(a.weight - wantWeight) - Math.abs(b.weight - wantWeight));
+    const face = pool[0];
+    return {
+      ...face,
+      syntheticBold: wantWeight >= 600 && face.weight < 600,
+      syntheticItalic: wantItalic && face.style !== 'italic',
+    };
+  }
+
+  measure(text, face, size, letterSpacing = 0) {
+    if (!face) return 0;
+    const key = `${face.key}|${size}|${letterSpacing}|${text}`;
+    const cached = this.measureCache.get(key);
+    if (cached != null) return cached;
+    let w = 0;
+    try { w = face.font.getAdvanceWidth(text, size, { kerning: true }); } catch { w = text.length * size * 0.5; }
+    w += (letterSpacing || 0) * Math.max(0, [...text].length - 0);
+    this.measureCache.set(key, w);
+    return w;
+  }
+
+  /** Shape text into runs using per-character fallback. */
+  shape(text, familyList, weight, style, size, letterSpacing = 0) {
+    if (!text) return [];
+    const primary = this.resolve(familyList, weight, style);
+    if (!primary) return [{ text, face: null, width: this.measure(text, null, size), fallback: true }];
+    const key = `${primary.key}|${size}|${letterSpacing}|${text}`;
+    const hit = this.shapeCache.get(key);
+    if (hit) return hit;
+    const fallbacks = ['Inter', 'NotoSerif', 'JetBrainsMono']
+      .map(f => this.resolve(f, weight, style)).filter(Boolean);
+    const runs = [];
+    let cur = { face: primary, text: '' };
+    const chars = [...text];
+    for (const ch of chars) {
+      let face = primary;
+      let gi = 0;
+      try { gi = primary.font.charToGlyphIndex(ch); } catch { gi = 0; }
+      if (gi === 0 && !/\s/.test(ch)) {
+        for (const fb of fallbacks) {
+          let g = 0;
+          try { g = fb.font.charToGlyphIndex(ch); } catch { g = 0; }
+          if (g) { face = fb; break; }
+        }
+      }
+      if (face !== cur.face && cur.text) { runs.push(closeRun(cur, size, letterSpacing, this)); cur = { face, text: '' }; }
+      cur.text += ch;
+    }
+    if (cur.text) runs.push(closeRun(cur, size, letterSpacing, this));
+    this.shapeCache.set(key, runs);
+    return runs;
+  }
+
+  pathFor(text, face, size) {
+    if (!face || !text) return '';
+    try { return face.font.getPath(text, 0, 0, size).toPathData(2); } catch { return ''; }
+  }
+
+  ascent(face, size) {
+    if (!face) return size * 0.8;
+    return (face.font.ascender / face.font.unitsPerEm) * size;
+  }
+
+  descent(face, size) {
+    if (!face) return size * 0.2;
+    return (-face.font.descender / face.font.unitsPerEm) * size;
+  }
+
+  lineHeight(face, size) {
+    if (!face) return size * 1.2;
+    const upm = face.font.unitsPerEm;
+    return ((face.font.ascender - face.font.descender + (face.font.lineGap || 0)) / upm) * size;
+  }
+}
+
+function closeRun(run, size, ls, fm) {
+  return { text: run.text, face: run.face, width: fm.measure(run.text, run.face, size, ls) };
+}

@@ -1,0 +1,123 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 520px;
+    background: #f6f2e9; color: #1c1508;
+    font-family: Inter;
+    position: relative; overflow: hidden;
+    padding: 52px 56px;
+  }
+  .grid {
+    position: absolute; left: 0; top: 0; width: 1200px; height: 520px;
+    background-image:
+      linear-gradient(rgba(28,21,8,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(28,21,8,.055) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: .85;
+  }
+  .cm { position: absolute; background: #1c1508; opacity: .3; }
+  .ch { width: 18px; height: 1px; }
+  .cv { width: 1px; height: 18px; }
+  .page { position: relative; display: flex; gap: 40px; height: 100%; }
+  .left { width: 584px; padding-top: 4px; }
+  .right { width: 464px; display: flex; flex-direction: column; justify-content: center; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 11px;
+    font-family: "JetBrains Mono"; font-size: 15px; font-weight: 700;
+    letter-spacing: 2.6px; color: #8a7758; text-transform: uppercase;
+  }
+  .mark { width: 8px; height: 8px; background: #f59e0b; }
+  h1 {
+    margin: 22px 0 0; font-size: 80px; line-height: .98;
+    font-weight: 700; letter-spacing: -2.6px;
+  }
+  h1 .v { color: #d97706; }
+  h1 .p { color: #f59e0b; }
+  .sub {
+    margin: 20px 0 0; width: 556px;
+    font-size: 24px; line-height: 1.48; color: #6f5d42;
+  }
+  .install {
+    display: flex; align-items: center; gap: 13px;
+    margin-top: 26px; width: 470px; height: 54px; padding: 0 18px;
+    background: #1c1508; color: #f6f2e9; border-radius: 6px;
+    font-family: "JetBrains Mono"; font-size: 17px; font-weight: 700;
+    box-shadow: 0 14px 30px rgba(28,21,8,.14);
+  }
+  .prompt { color: #fbbf24; }
+  .install .tag {
+    margin-left: auto; font-size: 10px; font-weight: 400;
+    letter-spacing: 1px; color: #b9a27a; white-space: nowrap;
+  }
+  .meta {
+    display: flex; align-items: center; gap: 14px; margin-top: 20px;
+    font-family: "JetBrains Mono"; font-size: 14px;
+    letter-spacing: .8px; color: #8a7758;
+  }
+  .meta b { color: #1c1508; font-weight: 700; }
+  .sep { width: 1px; height: 12px; background: rgba(28,21,8,.18); }
+  .out {
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: "JetBrains Mono"; font-size: 14px; font-weight: 700;
+    letter-spacing: 1.6px; color: #8a7758; text-transform: uppercase;
+  }
+  .out .live { color: #f59e0b; }
+  .shot {
+    display: block; width: 464px; height: 155px; margin-top: 8px;
+    border-radius: 9px; object-fit: cover;
+    box-shadow: 0 18px 38px rgba(28,21,8,.16);
+  }
+  .gap { height: 18px; }
+  .foot {
+    margin-top: 14px; font-family: "JetBrains Mono"; font-size: 12px;
+    letter-spacing: .8px; color: #9c8766; text-align: right;
+  }
+</style>
+</head>
+<body>
+  <div class="grid"></div>
+
+  <div class="cm ch" style="left:28px;top:28px;"></div>
+  <div class="cm cv" style="left:28px;top:28px;"></div>
+  <div class="cm ch" style="left:1154px;top:28px;"></div>
+  <div class="cm cv" style="left:1171px;top:28px;"></div>
+  <div class="cm ch" style="left:28px;top:491px;"></div>
+  <div class="cm cv" style="left:28px;top:474px;"></div>
+  <div class="cm ch" style="left:1154px;top:491px;"></div>
+  <div class="cm cv" style="left:1171px;top:474px;"></div>
+
+  <div class="page">
+    <div class="left">
+      <div class="eyebrow"><span class="mark"></span>Minasuki Render · motor de imagen</div>
+      <h1>HTML dentro.<br><span class="v">Píxeles</span> fuera<span class="p">.</span></h1>
+      <p class="sub">Renderiza HTML y CSS a imagen desde Node. Sin Chromium, sin binarios nativos.</p>
+      <div class="install">
+        <span class="prompt">$</span>
+        <span>npm install minasuki-render</span>
+        <span class="tag">NODE ≥18</span>
+      </div>
+      <div class="meta">
+        <span><b>7</b> formatos</span>
+        <span class="sep"></span>
+        <span><b>12</b> fuentes</span>
+        <span class="sep"></span>
+        <span><b>0</b> binarios</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="out"><span><span class="live">●</span> salidas reales / welcome</span><span>PNG · 900 × 300</span></div>
+      <img class="shot" src="examples/out/welcome.png" alt="Plantilla de bienvenida renderizada">
+      <div class="gap"></div>
+      <div class="out"><span>level up</span><span>PNG · 900 × 300</span></div>
+      <img class="shot" src="examples/out/levelup.png" alt="Plantilla de subida de nivel renderizada">
+      <div class="foot">renderizado por el propio motor · 0 warnings</div>
+    </div>
+  </div>
+</body>
+</html>
