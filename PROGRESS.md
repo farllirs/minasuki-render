@@ -1,7 +1,7 @@
 # PROGRESS — Minasuki Render
 
 > Estado del motor HTML/CSS → imagen. Última actualización: 2026-12-17 (versión **1.1.0**).
-> Plan 1.1 (`PLAN-1.1.md`): **F0–F6 completas**, incluida la prueba real 5.3 en un dominio temporal gratuito de Cloudflare sin iniciar sesión ni vincular dominio/cuenta propia.
+> Plan 1.1 (`PLAN-1.1.md`): **F0–F6 completas**, incluida la prueba real 5.3 en un dominio temporal gratuito de Cloudflare sin iniciar sesión ni vincular dominio/cuenta propia. **F7 completada:** rama `web` y página estática `site/` publicada en Vercel y en `https://minasuki.farllirs.com` (Cloudflare CNAME + TLS Let's Encrypt).
 > `npm test` **64/64** en verde · 12/12 goldens visuales sin diferencias (0.000 %) · `npm pack` + instalación limpia ESM/CJS/CLI/`serve` verificados · CLIs globales `vercel` 69.4.0, `wrangler` 4.175.0 y `cf` 1.1.0 instalados.
 
 ## Actualización 1.1 (2026-12-17)
@@ -44,6 +44,15 @@
 - `search(query, { gateway, type, num, source, timeoutMs, signal })` exportado en ESM y CJS; `GET|POST /search` en `serve`, usando solo la pasarela configurada en el servidor (el payload no puede fijarla).
 - CLI `--gateway-url` / `--gateway-token` en render y `serve`; `cjs/index.cjs` exporta `search`; `types/index.d.ts`, README y `examples/gateway.mjs` actualizados; versión `1.1.0` y `gateway/` incluido en el paquete npm.
 
+### Página de presentación y publicación (F7)
+
+- Rama **`web`** separada de `main`; la web vive aislada en `site/` (no se incluye en el paquete npm: 78 archivos sin `site/`).
+- `site/index.html`, `styles.css`, `app.js`, `vercel.json`, `robots.txt`, `README.md`: página estática sin dependencias ni build, fuentes locales Inter/JetBrains Mono (OFL), logo SVG y salidas reales del motor (`welcome`, `levelup`, `perfil`); copiar al portapapeles, pestañas ESM/CJS/CLI, menú móvil, animaciones con `prefers-reduced-motion` y SEO/OG.
+- **Vercel:** proyecto `minasuki-render-web` (`nixs-projects-b00f1865`), despliegue de producción desde `site/` en la rama `web`; URL `https://minasuki-render-web.vercel.app`.
+- **Cloudflare:** en la zona `farllirs.com`, TXT `_vercel.farllirs.com` de verificación y CNAME `minasuki → cname.vercel-dns.com` (DNS only). Dominio verificado en Vercel y **`https://minasuki.farllirs.com`** en vivo con TLS Let's Encrypt, HTTP 200, metadatos absolutos y cabeceras de seguridad.
+- Validación local y en vivo: `node --check`, JSON, referencias locales, IDs/ARIA sin duplicados, CSS 230/230 llaves, Python HTTP 200, `node --test` **64/64**, goldens **12/12**, `npm pack --dry-run` limpio.
+- Automatización GitHub→Vercel pendiente de una *Login Connection* de GitHub en Vercel (el despliegue por CLI funciona); `main` conserva solo cliente + pasarela y `web` la web.
+
 ## Resumen ejecutivo
 
 | Área | Estado |
@@ -57,6 +66,7 @@
 | Servidor HTTP + CLI + CJS + tipos | Completo |
 | README, ejemplos y plantillas reales | Completo |
 | `npm pack` + instalación limpia ESM/CJS/CLI/serve | Completo |
+| Web de presentación (`web` → `site/`, Vercel + Cloudflare) | Completo — `https://minasuki.farllirs.com` |
 
 ## Checklist del plan
 
@@ -75,6 +85,7 @@
 - [x] **12 Tipos + README + ejemplos** — `.d.ts`, wrapper CJS, README con cada opción y `examples/`.
 - [x] **13 Plantillas reales** — welcome 900×300, perfil 960×600, levelup 900×300; **sin warnings** y revisadas visualmente.
 - [x] **14 Empaquetado** — `npm pack` → `minasuki-render-1.0.0.tgz`; instalación limpia y pruebas ESM, CJS, CLI y `serve`.
+- [x] **F7 Web** — rama `web` con `site/` estático; Vercel `minasuki-render-web`; Cloudflare CNAME `minasuki → cname.vercel-dns.com` + TXT de verificación; `https://minasuki.farllirs.com` en vivo con TLS.
 
 ## Pruebas
 

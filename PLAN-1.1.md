@@ -1,7 +1,7 @@
 # Plan Minasuki Render 1.1
 
 > Actualizado: 2026-12-17
-> Estado general: **IMPLEMENTACIÓN 1.1 COMPLETADA** — 64/64 tests, 12/12 goldens, benchmark ≥2×, paquete limpio y prueba real 5.3 en dominio temporal gratuito de Cloudflare sin login ni dominio propio; CLIs instalados globalmente.
+> Estado general: **IMPLEMENTACIÓN 1.1 COMPLETADA** — 64/64 tests, 12/12 goldens, benchmark ≥2×, paquete limpio y prueba real 5.3 en dominio temporal gratuito de Cloudflare sin login ni dominio propio; CLIs instalados globalmente. **Web publicada:** rama `web`, `site/` en Vercel y dominio propio `https://minasuki.farllirs.com` activo vía Cloudflare (TLS Let's Encrypt).
 > Regla de oro: este archivo se edita **continuamente** (ver Barra de continuidad al final).
 
 ---
@@ -17,7 +17,7 @@
 | F4 | Integración en el cliente (`gateway`, `search`, CLI/servidor, tipos y docs) | ✅ Terminada |
 | F5 | Validación final, `npm pack`, prueba real y versión 1.1.0 | ✅ Terminada (5.3 validada con dominio temporal gratuito) |
 | F6 | CLIs de despliegue (Vercel y Cloudflare), soporte Worker y prueba temporal | ✅ Terminada (sin login ni vinculación de dominio) |
-| F7 | Rama web, página de presentación y publicación (Vercel + Cloudflare) | 🔄 En curso (7.1–7.2 listas; falta Vercel/Cloudflare) |
+| F7 | Rama web, página de presentación y publicación (Vercel + Cloudflare) | ✅ Completada |
 
 Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) · ⬜ pendiente
 
@@ -73,9 +73,9 @@ Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) �
 
 - [x] **7.1** Commit de 1.1 en `main` (`68e9346`) y rama `web` (`362588e`) separada: la web vive en `site/`; `main` conserva el cliente profesional y la conexión a la API sin archivos de presentación; `web` subida a `origin` y `main` sincronizada.
 - [x] **7.2** Página de presentación estática en `site/`: `index.html`, `styles.css`, `app.js`, `vercel.json`, `robots.txt`, `README.md`, logo SVG, fuentes locales Inter/JetBrains Mono con licencia OFL y salidas reales (`welcome`, `levelup`, `perfil`); 1,3 MB, sin dependencias npm ni build, responsive/accesible/SEO/OG.
-- [ ] **7.3** Publicar la web en Vercel desde `site/` (rama `web`) y verificar la URL de producción. **Pendiente:** autenticación de Vercel del Señor.
-- [ ] **7.4** Vincular el dominio/subdominio con Cloudflare (CNAME a Vercel, SSL/DNS) y documentar el nombre y los pasos; la API puede publicarse aparte con el mismo dominio base. **Pendiente:** autenticación de Cloudflare y subdominio elegido.
-- [ ] **7.5** Validación local de la web OK (`node --check`, JSON, 8 referencias locales, IDs/ARIA sin duplicados, llaves CSS 230/230, servidor Python 200 en `/`, CSS, JS, assets y robots); `node --test` **64/64**, goldens **12/12**, `npm pack --dry-run` 78 archivos sin incluir `site/`; falta actualizar `README.md`, `PROGRESS.md` y cerrar barra.
+- [x] **7.3** Publicar la web en Vercel desde `site/` (rama `web`) y verificar la URL de producción: proyecto `minasuki-render-web` (`nixs-projects-b00f1865`), `https://minasuki-render-web.vercel.app` y `https://minasuki.farllirs.com` con HTTP 200, cabeceras de seguridad y caché inmutable de `/assets/*`.
+- [x] **7.4** Vincular `minasuki.farllirs.com` con Cloudflare: CNAME `minasuki → cname.vercel-dns.com` (DNS only) y TXT `_vercel.farllirs.com` de verificación; dominio verificado en Vercel y TLS Let's Encrypt activo. Documentado en `site/README.md`.
+- [x] **7.5** Validación local y en vivo OK (`node --check`, JSON, referencias locales, IDs/ARIA, CSS 230/230, HTTP 200 en página, CSS, JS, imágenes, fuentes, marcador y `robots.txt`; metadatos `canonical`/OG/Twitter absolutos); `node --test` **64/64**, goldens **12/12**, `npm pack --dry-run` 78 archivos sin incluir `site/`; `README.md`, `PROGRESS.md`, `site/README.md` y barra actualizados.
 
 ---
 
@@ -91,20 +91,20 @@ Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) �
 ## 🔄 Barra de continuidad
 
 ```text
-Progreso: [████████████] 85% plan 1.1 + F7 · Fase 7/7
-Estado: 🔄 F7 EN CURSO · rama `web` y página `site/` listas y validadas; publicar en Vercel y vincular dominio Cloudflare requieren autorización del Señor
+Progreso: [████████████] 100% plan 1.1 + F7 · Fase 7/7
+Estado: ✅ F7 COMPLETADA · web publicada en `https://minasuki.farllirs.com` (Vercel + Cloudflare); documentación final en `main` y `web`
 ```
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F7** (rama `web`, página de presentación y publicación Vercel/Cloudflare) |
-| Estado | ✅ 7.1–7.2 y validación 7.5 listas · ⏸️ 7.3–7.4 esperan login/token de Vercel y Cloudflare + subdominio |
-| Archivo en edición | `PLAN-1.1.md` (checkboxes y barra) |
-| Punto exacto en el archivo | F7 marcada 85 %; documentación de `PROGRESS.md`/`README.md` pendiente al cerrar despliegue |
-| Próximo archivo a editar | `site/index.html` (URLs absolutas OG al fijar dominio) y `PROGRESS.md` |
+| Fase actual | **F7** (cerrada: rama `web`, página y publicación Vercel/Cloudflare) |
+| Estado | ✅ 7.1–7.5 completas · web en vivo con TLS y metadatos verificados |
+| Archivo en edición | `PLAN-1.1.md` (checkboxes y barra) + `PROGRESS.md`/`README.md`/`site/README.md` |
+| Punto exacto en el archivo | F7 marcada 100 %; documentación actualizada y push final a `main` y `web` |
+| Próximo archivo a editar | — (plan 1.1 y F7 cerrados) |
 | Última actualización | 2026-12-17 |
-| Terminado | F0–F6 completas; F7 7.1, 7.2 y validación local de 7.5 |
-| NO terminado | 7.3 Vercel, 7.4 Cloudflare/dominio y cierre de 7.5 (requieren sesión del Señor) |
+| Terminado | F0–F7 completas; página en producción `https://minasuki.farllirs.com` |
+| NO terminado | — (conexión automática GitHub→Vercel opcional; requiere Login Connection de GitHub en Vercel) |
 
 ### Bitácora de continuidad
 
@@ -134,3 +134,5 @@ Estado: 🔄 F7 EN CURSO · rama `web` y página `site/` listas y validadas; pub
 - **2026-12-17** — Inicio F7 por petición del Señor: rama dedicada a la página de presentación con `gh`, hosting en Vercel y subdominio vía Cloudflare; `main` queda como cliente profesional con la conexión a la API. Editando `PLAN-1.1.md`: añadida Fase 7 y barra en curso. Próximo: commit de 1.1 en `main`, rama `web` y `site/`.
 - **2026-12-17** — ✔ 7.1: commit de todo 1.1 en `main` (`68e9346`), rama `web` creada (`362588e`) y ambas subidas a `origin` con `gh`; `examples/workers/` del Señor queda intacto y sin commitear.
 - **2026-12-17** — ✔ 7.2: página de presentación en `site/` sin dependencias y con fuentes locales; assets reales del motor; JS de copiar/pestañas/menú/reveal; `vercel.json` con cabeceras; `site/README.md` con Vercel y DNS Cloudflare. Validación: `node --check`, JSON, referencias locales, IDs/ARIA, CSS (230/230 llaves) y servidor Python con HTTP 200; `node --test` 64/64, `tests/visual` 12/12 y `npm pack --dry-run` 78 archivos sin `site/`. Pendiente 7.3/7.4: autorización de Vercel/Cloudflare y subdominio del Señor.
+- **2026-12-17** — ✔ 7.3: con autorización del Señor se inició sesión en Vercel y Cloudflare; desplegado `site/` en Vercel (`minasuki-render-web`, `https://minasuki-render-web.vercel.app`) desde la rama `web`; metadatos `canonical`/OG/Twitter actualizados a `https://minasuki.farllirs.com` y redeploy de producción.
+- **2026-12-17** — ✔ 7.4: dominio `minasuki.farllirs.com` añadido y verificado en Vercel; en Cloudflare (`farllirs.com`) creados TXT `_vercel.farllirs.com` (`vc-domain-verify=minasuki.farllirs.com,08d48d828d490290e09f`) y CNAME `minasuki → cname.vercel-dns.com` (DNS only). Comprobado en vivo: home 200 con TLS Let's Encrypt válido, metadatos absolutos, CSS/JS/imágenes/fuentes/marcador/robots 200 y cabeceras de seguridad. **F7 COMPLETADA.**

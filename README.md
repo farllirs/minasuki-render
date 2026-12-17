@@ -14,6 +14,10 @@
   PNG · JPEG · WebP · SVG · GIF · APNG · raw — sin Chromium, sin binarios nativos.
 </p>
 
+<p align="center">
+  <a href="https://minasuki.farllirs.com"><b>Página de presentación → minasuki.farllirs.com</b></a>
+</p>
+
 ## Qué es
 
 Minasuki Render convierte HTML y CSS en imágenes desde Node. Hace layout real con Yoga, resuelve la cascada, convierte el texto a paths y rasteriza con WASM; no descarga Chromium ni compila módulos nativos.
@@ -314,7 +318,7 @@ node examples/server.mjs     # servidor HTTP
 ## Pruebas
 
 ```bash
-npm test              # 61 pruebas unitarias
+npm test              # 64 pruebas unitarias
 npm run test:visual   # 12 fixtures contra goldens (pixelmatch)
 ```
 
