@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="assets/logo.svg" alt="Icono oficial original de Minasuki Render" width="88">
+</p>
+
+<p align="center">
   <img src="assets/readme/hero.png" alt="Minasuki Render: HTML dentro, píxeles fuera. Renderiza HTML y CSS a imagen en Node sin Chromium." width="100%">
 </p>
 
@@ -52,6 +56,32 @@ Las tres se renderizaron con el propio motor desde HTML, sin capturas ni retoque
 node examples/render-templates.mjs
 ```
 
+### Galería profesional 1.1.1
+
+Seis composiciones renderizadas por Minasuki Render. Abre cualquier imagen para verla en resolución completa.
+
+<table>
+  <tr>
+    <td align="center"><a href="examples/workers/professional/output/01-factura.png"><img src="examples/workers/professional/output/01-factura.png" alt="Factura profesional renderizada con Minasuki Render" width="300"></a><br><sub>Factura · 900 × 1160</sub></td>
+    <td align="center"><a href="examples/workers/professional/output/02-certificado.png"><img src="examples/workers/professional/output/02-certificado.png" alt="Certificado profesional renderizado con Minasuki Render" width="300"></a><br><sub>Certificado · 1200 × 850</sub></td>
+    <td align="center"><a href="examples/workers/professional/output/03-reporte-ejecutivo.png"><img src="examples/workers/professional/output/03-reporte-ejecutivo.png" alt="Reporte ejecutivo renderizado con Minasuki Render" width="300"></a><br><sub>Reporte ejecutivo · 1200 × 900</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="examples/workers/professional/output/04-tarjeta-presentacion.png"><img src="examples/workers/professional/output/04-tarjeta-presentacion.png" alt="Tarjeta de presentación renderizada con Minasuki Render" width="300"></a><br><sub>Tarjeta · 1050 × 600</sub></td>
+    <td align="center"><a href="examples/workers/professional/output/05-poster-evento.png"><img src="examples/workers/professional/output/05-poster-evento.png" alt="Póster de evento renderizado con Minasuki Render" width="300"></a><br><sub>Póster · 900 × 1200</sub></td>
+    <td align="center"><a href="examples/workers/professional/output/06-ficha-producto.png"><img src="examples/workers/professional/output/06-ficha-producto.png" alt="Ficha de producto renderizada con Minasuki Render" width="300"></a><br><sub>Ficha de producto · 1100 × 800</sub></td>
+  </tr>
+</table>
+
+### Animaciones
+
+<p align="center">
+  <img src="examples/workers/professional/output/animation-benchmark/facil.gif" alt="Animación sencilla generada por Minasuki Render" width="300">
+  <img src="examples/workers/professional/output/animation-benchmark/mediana.gif" alt="Animación de complejidad media generada por Minasuki Render" width="300">
+</p>
+
+El icono oficial también aparece en la animación de carga de arriba. La animación compleja se mantiene fuera de esta galería mientras se prepara una versión visualmente corregida.
+
 ## Instalación
 
 El paquete se distribuye como **GitHub Release**, sin depender de publicar en el registro npm. Este comando consulta la última release publicada y descarga automáticamente su `.tgz`:
@@ -74,7 +104,7 @@ cd minasuki-render-1.1.1
 npm ci
 ```
 
-El paquete npm incluye `src/`, `bin/`, `cjs/`, `fonts/`, `types/`, `gateway/` y `README.md`, sin `node_modules`. El tarball de fuentes de la release incluye el código y la documentación de uso; omite `node_modules/`, `tests/` y `examples/`. El tarball de fuentes omite `tests/` y dependencias descargadas; conserva `examples/` y sus renders para mostrar el uso. El repositorio Git mantiene las pruebas unitarias y visuales para desarrollo.
+El paquete npm incluye `src/`, `bin/`, `cjs/`, `fonts/`, `types/`, `gateway/` y `README.md`, sin `node_modules`. El tarball de fuentes incluye el código, la documentación, `examples/` y sus renders; omite `node_modules/` y `tests/`. El repositorio Git conserva las pruebas unitarias y visuales para desarrollo.
 
 ## Primer render
 
