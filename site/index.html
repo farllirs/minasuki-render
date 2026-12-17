@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f2e9">
+  <title>Minasuki Render — HTML dentro. Píxeles fuera.</title>
+  <meta name="description" content="Renderiza HTML y CSS a imagen desde Node con layout real, texto a paths y WASM. Sin Chromium, sin binarios nativos: PNG, JPEG, WebP, SVG, GIF, APNG y raw.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Minasuki Render">
+  <meta property="og:title" content="Minasuki Render — HTML dentro. Píxeles fuera.">
+  <meta property="og:description" content="HTML y CSS a imagen en Node puro. Sin Chromium, sin binarios nativos, 7 formatos de salida.">
+  <meta property="og:image" content="/assets/hero.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Minasuki Render — HTML dentro. Píxeles fuera.">
+  <meta name="twitter:description" content="HTML y CSS a imagen en Node puro. Sin Chromium, sin binarios nativos, 7 formatos de salida.">
+  <meta name="twitter:image" content="/assets/hero.png">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/fonts/Inter-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Navegación principal">
+      <a class="brand" href="#inicio" aria-label="Minasuki Render, ir al inicio">
+        <img src="assets/mark.svg" width="32" height="32" alt="">
+        <span>Minasuki <strong>Render</strong></span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+      <div class="nav-links" id="nav-menu">
+        <a href="#motor">Motor</a>
+        <a href="#inicio-rapido">Primer render</a>
+        <a href="#salidas">Salidas</a>
+        <a href="#rendimiento">Rendimiento</a>
+        <a href="#pasarela">Pasarela</a>
+        <a class="nav-cta" href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido">
+    <section class="hero wrap" id="inicio">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Motor HTML/CSS → imagen · Node puro</p>
+        <h1>HTML dentro.<br><em>Píxeles</em> fuera<span class="period">.</span></h1>
+        <p class="lead">Convierte HTML y CSS en imágenes desde Node con layout real, texto convertido a paths y rasterizado WASM. Sin Chromium, sin binarios nativos.</p>
+
+        <div class="install-box" role="group" aria-label="Comando de instalación">
+          <span class="prompt" aria-hidden="true">$</span>
+          <code id="install-command">npm install minasuki-render</code>
+          <button class="copy-btn" type="button" data-copy="#install-command" aria-label="Copiar comando de instalación">Copiar</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#inicio-rapido">Primer render</a>
+          <a class="btn btn-ghost" href="#salidas">Ver salidas reales</a>
+        </div>
+
+        <dl class="hero-stats">
+          <div><dt>Formatos</dt><dd>7</dd></div>
+          <div><dt>Fuentes incluidas</dt><dd>12</dd></div>
+          <div><dt>Binarios nativos</dt><dd>0</dd></div>
+          <div><dt>Más rápido</dt><dd>3,1×</dd></div>
+        </dl>
+      </div>
+
+      <div class="hero-visual">
+        <div class="window">
+          <div class="window-bar" aria-hidden="true">
+            <span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span>
+            <em>card.html → card.png</em>
+          </div>
+          <pre class="code-mini" aria-label="Ejemplo de HTML de entrada"><code><span class="tok-tag">&lt;div</span> <span class="tok-attr">style</span>=<span class="tok-str">"width:600px; padding:40px;
+     font-family:Inter; background:#0f172a"</span><span class="tok-tag">&gt;</span>
+  <span class="tok-tag">&lt;h1</span> <span class="tok-attr">style</span>=<span class="tok-str">"margin:0; color:#fff"</span><span class="tok-tag">&gt;</span>
+    Hola, Minasuki
+  <span class="tok-tag">&lt;/h1&gt;</span>
+<span class="tok-tag">&lt;/div&gt;</span></code></pre>
+          <div class="window-output">
+            <div class="output-head">
+              <span><span class="pulse" aria-hidden="true"></span> render real · 0 warnings</span>
+              <span>PNG · 900 × 300</span>
+            </div>
+            <img src="assets/welcome.png" width="900" height="300" alt="Tarjeta de bienvenida renderizada por Minasuki Render" fetchpriority="high">
+          </div>
+        </div>
+        <span class="float-tag tag-one">Yoga layout</span>
+        <span class="float-tag tag-two">resvg · WASM</span>
+        <span class="float-tag tag-three">texto → paths</span>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Resumen del motor">
+      <div class="wrap trust-grid">
+        <div><strong>7</strong><span>formatos de salida</span></div>
+        <div><strong>12</strong><span>fuentes TTF incluidas</span></div>
+        <div><strong>0</strong><span>binarios nativos</span></div>
+        <div><strong>64</strong><span>pruebas en verde</span></div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="motor">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> El motor</p>
+          <h2>Todo el navegador,<br><em>sin el navegador</em>.</h2>
+        </div>
+        <p class="section-sub">Un pipeline completo de DOM a píxel en JavaScript y WASM. Ideal para tarjetas sociales, previews, banners, certificados o niveles de Discord.</p>
+      </div>
+
+      <div class="features">
+        <article class="feature reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="18" height="7" rx="1"/></svg>
+          </div>
+          <h3>Layout real</h3>
+          <p>Yoga resuelve block, flex, grid, tablas, inline y posicionamiento en el mismo sistema de coordenadas.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+          </div>
+          <h3>CSS de verdad</h3>
+          <p>Cascada, especificidad, variables, <code>calc()</code>, <code>clamp()</code>, media queries, pseudo-elementos, sombras, filtros y <code>clip-path</code>.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>
+          </div>
+          <h3>Texto a paths</h3>
+          <p>OpenType convierte cada línea en paths con 12 fuentes incluidas, <code>@font-face</code> y fuentes remotas. Sin fuentes del sistema.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m8 9 3 3-3 3M13 15h3"/></svg>
+          </div>
+          <h3>Raster WASM</h3>
+          <p>resvg se inicializa una sola vez y produce los píxeles. Los codificadores generan PNG, JPEG, WebP, GIF, APNG, SVG o RGBA.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10 8 6 4-6 4V8Z"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <h3>Animación y JS</h3>
+          <p><code>@keyframes</code> a GIF, APNG o SVG animado; frames RGBA y un sandbox QuickJS con corte de bucles infinitos.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>
+          </div>
+          <h3>Servidor y pool</h3>
+          <p><code>serve()</code> añade <code>worker_threads</code>, caché de renders, autenticación, timeouts, keep-alive y <code>/search</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="inicio-rapido">
+      <div class="split">
+        <div class="split-copy reveal">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Primer render</p>
+          <h2>De HTML a PNG en <em>una llamada</em>.</h2>
+          <p>Instala, pasa una cadena HTML y recibe un <code>Buffer</code>. La altura <code>'auto'</code> se ajusta al contenido y puedes elegir cualquiera de los 7 formatos.</p>
+          <ul class="check-list">
+            <li>Funciona en Node ≥18, ESM y CommonJS.</li>
+            <li>CLI incluida para archivos, stdin y animaciones.</li>
+            <li>Sin descargar Chromium ni compilar módulos nativos.</li>
+            <li>7 formatos: PNG, JPEG, WebP, SVG, GIF, APNG y raw.</li>
+          </ul>
+          <a class="text-link" href="https://github.com/farllirs/minasuki-render#primer-render" target="_blank" rel="noopener noreferrer">Ver la documentación completa <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div class="code-card reveal">
+          <div class="tabs" role="tablist" aria-label="Ejemplos de código">
+            <button class="tab active" type="button" role="tab" aria-selected="true" aria-controls="panel-esm" id="tab-esm" data-tab="esm">ESM</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-cjs" id="tab-cjs" data-tab="cjs" tabindex="-1">CommonJS</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-cli" id="tab-cli" data-tab="cli" tabindex="-1">CLI</button>
+            <button class="copy-btn copy-dark" type="button" data-copy-active aria-label="Copiar código del ejemplo activo">Copiar</button>
+          </div>
+          <div class="tab-panels">
+            <pre class="code-panel active" id="panel-esm" role="tabpanel" aria-labelledby="tab-esm" data-lang="esm"><code><span class="k">import</span> { render } <span class="k">from</span> <span class="s">'minasuki-render'</span>;
+<span class="k">import</span> { writeFile } <span class="k">from</span> <span class="s">'node:fs/promises'</span>;
+
+<span class="k">const</span> png = <span class="k">await</span> <span class="f">render</span>(<span class="s">`
+  &lt;div style="width:600px;padding:40px;font-family:Inter;background:#0f172a;color:#fff"&gt;
+    &lt;h1 style="margin:0"&gt;Hola, Minasuki&lt;/h1&gt;
+  &lt;/div&gt;
+`</span>, { width: <span class="n">600</span>, height: <span class="s">'auto'</span> });
+
+<span class="k">await</span> <span class="f">writeFile</span>(<span class="s">'out.png'</span>, png);</code></pre>
+            <pre class="code-panel" id="panel-cjs" role="tabpanel" aria-labelledby="tab-cjs" data-lang="cjs" hidden><code><span class="k">const</span> { render } = <span class="f">require</span>(<span class="s">'minasuki-render'</span>);
+<span class="k">const</span> fs = <span class="f">require</span>(<span class="s">'node:fs/promises'</span>);
+
+(<span class="k">async</span> () =&gt; {
+  <span class="k">const</span> jpg = <span class="k">await</span> <span class="f">render</span>(<span class="s">'&lt;h1 style="font-family:Inter"&gt;Hola&lt;/h1&gt;'</span>, {
+    width: <span class="n">480</span>, height: <span class="s">'auto'</span>,
+    format: <span class="s">'jpeg'</span>, quality: <span class="n">90</span>,
+  });
+  <span class="k">await</span> fs.<span class="f">writeFile</span>(<span class="s">'out.jpg'</span>, jpg);
+})();</code></pre>
+            <pre class="code-panel" id="panel-cli" role="tabpanel" aria-labelledby="tab-cli" data-lang="cli" hidden><code><span class="c"># archivo → archivo</span>
+minasuki-render card.html -o card.png -w 900 -h auto
+
+<span class="c"># stdin → stdout</span>
+cat card.html | minasuki-render -o card.png
+
+<span class="c"># animación</span>
+minasuki-render anim.html -o anim.gif --fps 12 --duration 2
+
+<span class="c"># servidor HTTP</span>
+minasuki-render serve --port 3000 --token secreto</code></pre>
+          </div>
+          <div class="code-foot">
+            <span>Node ≥18 · ESM y CommonJS</span>
+            <span>CLI incluida</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="salidas">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Salidas reales</p>
+            <h2>Renderizado por el motor,<br><em>sin retoques</em>.</h2>
+          </div>
+          <p class="section-sub">Tres plantillas reales renderizadas desde HTML con el propio motor. El código está en <a href="https://github.com/farllirs/minasuki-render/tree/main/examples/templates" target="_blank" rel="noopener noreferrer">examples/templates/</a>.</p>
+        </div>
+
+        <div class="gallery">
+          <div class="gallery-col">
+            <figure class="shot reveal">
+              <figcaption><span><b>01</b> / welcome</span><span>PNG · 900 × 300</span></figcaption>
+              <img src="assets/welcome.png" width="900" height="300" alt="Plantilla de bienvenida renderizada: Hola de nuevo, aventurero" loading="lazy">
+            </figure>
+            <figure class="shot reveal">
+              <figcaption><span><b>02</b> / level up</span><span>PNG · 900 × 300</span></figcaption>
+              <img src="assets/levelup.png" width="900" height="300" alt="Plantilla de subida de nivel renderizada" loading="lazy">
+            </figure>
+          </div>
+          <div class="gallery-side">
+            <figure class="shot tall reveal">
+              <figcaption><span><b>03</b> / perfil</span><span>PNG · 960 × 600</span></figcaption>
+              <img src="assets/perfil.png" width="960" height="600" alt="Plantilla de tarjeta de perfil renderizada" loading="lazy">
+            </figure>
+            <aside class="spec-panel reveal" aria-label="Ficha del render">
+              <h3>FICHA DE RENDER</h3>
+              <dl>
+                <div><dt>Motor</dt><dd>Yoga + resvg (WASM)</dd></div>
+                <div><dt>Fuentes</dt><dd>12 TTF incluidas</dd></div>
+                <div><dt>Salida</dt><dd>7 formatos</dd></div>
+                <div><dt>Pruebas</dt><dd>64 unitarias · 12 visuales</dd></div>
+              </dl>
+              <p class="panel-note">0 warnings · 0 binarios nativos</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="rendimiento">
+      <div class="section-head reveal">
+        <div>
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Rendimiento</p>
+          <h2>Rápido donde <em>se nota</em>.</h2>
+        </div>
+        <p class="section-sub">Tiempos medidos en Termux/Android antes y después de las optimizaciones de la versión 1.1: cachés de fuentes, CSS y colores, PNG nativo y región de filtros ajustada.</p>
+      </div>
+
+      <div class="bench-list">
+        <article class="bench reveal" data-bench>
+          <header><span>5 000 nodos</span><strong>3,1×</strong></header>
+          <div class="bar-row"><span class="bar-label">Base</span><div class="bar-track"><div class="bar base" style="--w:100%"><span>9 799 ms</span></div></div></div>
+          <div class="bar-row"><span class="bar-label">1.1</span><div class="bar-track"><div class="bar opt" style="--w:32.6%"><span>3 198 ms</span></div></div></div>
+        </article>
+        <article class="bench reveal" data-bench>
+          <header><span>1 000 nodos</span><strong>5,5×</strong></header>
+          <div class="bar-row"><span class="bar-label">Base</span><div class="bar-track"><div class="bar base" style="--w:100%"><span>4 649 ms</span></div></div></div>
+          <div class="bar-row"><span class="bar-label">1.1</span><div class="bar-track"><div class="bar opt" style="--w:18.3%"><span>852 ms</span></div></div></div>
+        </article>
+        <article class="bench reveal" data-bench>
+          <header><span>100 nodos</span><strong>12,2×</strong></header>
+          <div class="bar-row"><span class="bar-label">Base</span><div class="bar-track"><div class="bar base" style="--w:100%"><span>2 275 ms</span></div></div></div>
+          <div class="bar-row"><span class="bar-label">1.1</span><div class="bar-track"><div class="bar opt" style="--w:8.2%"><span>186 ms</span></div></div></div>
+        </article>
+        <article class="bench reveal" data-bench>
+          <header><span>Welcome</span><strong>3,9×</strong></header>
+          <div class="bar-row"><span class="bar-label">Base</span><div class="bar-track"><div class="bar base" style="--w:100%"><span>5 072 ms</span></div></div></div>
+          <div class="bar-row"><span class="bar-label">1.1</span><div class="bar-track"><div class="bar opt" style="--w:25.3%"><span>1 285 ms</span></div></div></div>
+        </article>
+        <article class="bench reveal" data-bench>
+          <header><span>Perfil</span><strong>8,4×</strong></header>
+          <div class="bar-row"><span class="bar-label">Base</span><div class="bar-track"><div class="bar base" style="--w:100%"><span>3 084 ms</span></div></div></div>
+          <div class="bar-row"><span class="bar-label">1.1</span><div class="bar-track"><div class="bar opt" style="--w:11.8%"><span>365 ms</span></div></div></div>
+        </article>
+        <article class="bench reveal" data-bench>
+          <header><span>Level up</span><strong>4,9×</strong></header>
+          <div class="bar-row"><span class="bar-label">Base</span><div class="bar-track"><div class="bar base" style="--w:100%"><span>4 543 ms</span></div></div></div>
+          <div class="bar-row"><span class="bar-label">1.1</span><div class="bar-track"><div class="bar opt" style="--w:20.4%"><span>929 ms</span></div></div></div>
+        </article>
+      </div>
+      <p class="bench-note">Benchmarks incluidos en <code>tests/bench/</code>. Los tiempos varían según el dispositivo; la salida visual se mantiene idéntica (12/12 goldens, 0.000 % de diferencia).</p>
+    </section>
+
+    <section class="section" id="pasarela">
+      <div class="wrap">
+        <div class="gateway-card reveal">
+          <div class="gateway-copy">
+            <p class="eyebrow eyebrow-light"><span class="dot" aria-hidden="true"></span> Pasarela propia · v1.1</p>
+            <h2>Búsqueda y recursos <em>sin claves de terceros</em>.</h2>
+            <p>Cuando el HTML trae imágenes, CSS, fuentes o scripts remotos, el motor los pide a tu pasarela en lugar de abrir conexiones directas. Búsqueda web e imágenes incluidas, con fuentes públicas sin clave.</p>
+            <ul class="check-list check-light">
+              <li>Proxy con allowlist de tipos, streaming limitado y bloqueo SSRF.</li>
+              <li>Token propio opcional, rate limit por IP y caché en borde.</li>
+              <li>Mismos endpoints en Vercel Functions o Cloudflare Workers.</li>
+            </ul>
+            <div class="endpoints" aria-label="Endpoints de la pasarela">
+              <code>/api/health</code>
+              <code>/api/search</code>
+              <code>/api/fetch</code>
+              <code>/api/image</code>
+            </div>
+            <a class="text-link text-link-light" href="https://github.com/farllirs/minasuki-render/blob/main/gateway/README.md" target="_blank" rel="noopener noreferrer">Guía de despliegue de la pasarela <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="gateway-code">
+            <div class="gateway-code-head"><span>search.mjs</span><span>pass-through</span></div>
+            <pre><code><span class="k">import</span> { search } <span class="k">from</span> <span class="s">'minasuki-render'</span>;
+
+<span class="k">const</span> web = <span class="k">await</span> <span class="f">search</span>(<span class="s">'minasuki render'</span>, {
+  gateway: { url: <span class="s">'https://tu-pasarela.example'</span> },
+  type: <span class="s">'web'</span>, num: <span class="n">5</span>,
+});
+
+console.<span class="f">log</span>(web.results[<span class="n">0</span>]?.title);</code></pre>
+            <div class="gateway-code-foot">
+              <span><b>64/64</b> pruebas unitarias</span>
+              <span><b>12/12</b> goldens visuales</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="listo">
+      <div class="ready-card reveal">
+        <div class="ready-copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Listo para producción</p>
+          <h2>Tu próximo render empieza con <em>una línea</em>.</h2>
+          <p>Cliente limpio en Node, pasarela opcional sin claves y una API pública de búsqueda. Todo con licencia MIT.</p>
+          <div class="ready-actions">
+            <a class="btn btn-primary" href="https://www.npmjs.com/package/minasuki-render" target="_blank" rel="noopener noreferrer">Instalar desde npm</a>
+            <a class="btn btn-ghost" href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer">Ver en GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <ul class="ready-list" aria-label="Garantías del proyecto">
+          <li><strong>64</strong><span>pruebas unitarias en verde</span></li>
+          <li><strong>12</strong><span>goldens visuales sin diferencias</span></li>
+          <li><strong>7</strong><span>formatos de salida</span></li>
+          <li><strong>0</strong><span>binarios nativos o Chromium</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#inicio" aria-label="Minasuki Render, volver arriba">
+        <img src="assets/mark.svg" width="28" height="28" alt="">
+        <span>Minasuki <strong>Render</strong></span>
+      </a>
+      <p>HTML dentro, píxeles fuera. Hecho con el propio motor.</p>
+      <nav aria-label="Enlaces externos">
+        <a href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.npmjs.com/package/minasuki-render" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://github.com/farllirs/minasuki-render/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a>
+      </nav>
+    </div>
+    <div class="wrap footer-fine"><span>© <span id="year">2026</span> Minasuki Render</span><span>Node ≥18 · 0 binarios nativos</span></div>
+  </footer>
+</body>
+</html>

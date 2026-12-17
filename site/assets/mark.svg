@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Minasuki Render">
+  <rect width="64" height="64" rx="16" fill="#1c1508"/>
+  <path d="M16 46V18h7.2L32 31.5 40.8 18H48v28h-7.2V30.8L32 43.2 23.2 30.8V46z" fill="#f59e0b"/>
+  <rect x="43" y="43" width="6" height="6" fill="#fcd34d"/>
+</svg>
