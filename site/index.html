@@ -58,7 +58,7 @@
 
         <div class="install-box" role="group" aria-label="Comando de instalación">
           <span class="prompt" aria-hidden="true">$</span>
-          <code id="install-command">npm install minasuki-render</code>
+          <code id="install-command">curl -fL -o minasuki-render-1.1.0.tgz https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz &amp;&amp; npm install ./minasuki-render-1.1.0.tgz</code>
           <button class="copy-btn" type="button" data-copy="#install-command" aria-label="Copiar comando de instalación">Copiar</button>
         </div>
 
@@ -170,7 +170,7 @@
         <div class="split-copy reveal">
           <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Primer render</p>
           <h2>De HTML a PNG en <em>una llamada</em>.</h2>
-          <p>Instala, pasa una cadena HTML y recibe un <code>Buffer</code>. La altura <code>'auto'</code> se ajusta al contenido y puedes elegir cualquiera de los 7 formatos.</p>
+          <p>Descarga el paquete desde GitHub Releases con <code>curl</code>, instálalo con <code>npm</code>, pasa una cadena HTML y recibe un <code>Buffer</code>. La altura <code>'auto'</code> se ajusta al contenido y puedes elegir cualquiera de los 7 formatos.</p>
           <ul class="check-list">
             <li>Funciona en Node ≥18, ESM y CommonJS.</li>
             <li>CLI incluida para archivos, stdin y animaciones.</li>
