@@ -1,6 +1,6 @@
 # PROGRESS — Minasuki Render
 
-> Estado del motor HTML/CSS → imagen. Última actualización: 2026-12-17 (versión **1.1.0**).
+> Estado del motor HTML/CSS → imagen. Última actualización: 2026-12-17 (versión **1.1.1**).
 > Plan 1.1 (`PLAN-1.1.md`): **F0–F6 completas**, incluida la prueba real 5.3 en un dominio temporal gratuito de Cloudflare sin iniciar sesión ni vincular dominio/cuenta propia. **F7 completada:** rama `web` y página estática `site/` publicada en Vercel y en `https://minasuki.farllirs.com` (Cloudflare CNAME + TLS Let's Encrypt).
 > `npm test` **78/78** en verde · 12/12 goldens visuales sin diferencias (0.000 %) · `npm pack` + instalación limpia ESM/CJS/CLI/`serve` verificados · CLIs globales `vercel` 69.4.0, `wrangler` 4.175.0 y `cf` 1.1.0 instalados. **F8 completada:** repo limpio sin `node_modules`/temporales y Release `v1.1.0` en GitHub con paquete npm + fuentes/assets para `curl` + `npm`.
 
@@ -198,7 +198,7 @@ Versión de mantenimiento con correcciones de inline-block y márgenes, pseudo-e
 
 - Verificación local en Termux/Android arm64: unitarias **78/78**, visuales **12/12 (0.000 % diff)**; importación ESM, CommonJS y ayuda CLI también verificadas.
 - Verificación adicional del motor en Ubuntu 24.04.5 x86_64, Node 22.23.5: render PNG, CLI, CJS, servidor y caso de 5 000 nodos completados; límites y cobertura por entorno constan en `RELEASE-NOTES-1.1.1.md`.
-- Release de fuentes prevista como **1.1.1**. El tarball de fuente excluye dependencias descargadas y pruebas; conserva los ejemplos y sus renders. El repositorio mantiene las pruebas para desarrollo.
+- Release GitHub **v1.1.1 publicada** con paquete npm, fuente limpia y SHA-256; `v1.1.0` permanece descargable como versión anterior. El tarball de fuente excluye dependencias descargadas y pruebas; conserva los ejemplos y sus renders. El repositorio mantiene las pruebas para desarrollo.
 - La pasarela y la web conservan sus contratos actuales; no se realizaron cambios en el sitio.
 
-- **Versionado y reversión:** `v1.1.0` se conserva como release anterior; `v1.1.1` se publica con tag propio, paquete npm `.tgz`, fuente sin `node_modules/` ni `tests/`, y notas con instrucciones para reinstalar la versión anterior.
+- **Versionado y reversión:** `v1.1.0` se conserva como release anterior; `v1.1.1` quedó publicada con tag propio, paquete npm `.tgz`, fuente sin `node_modules/` ni `tests/`, sumas SHA-256 y notas con instrucciones para reinstalar la versión anterior.
