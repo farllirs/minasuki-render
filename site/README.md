@@ -33,16 +33,21 @@ No requiere Node para servirse, pero el proyecto completo (pruebas del motor) si
 
 La página se publica con **Root Directory = `site`** y rama **`web`**, sin tocar `main`.
 
-### Opción A — desde la CLI (requiere sesión de Vercel)
+- **Proyecto Vercel:** `minasuki-render-web` (`nixs-projects-b00f1865`).
+- **URL de producción actual:** `https://minasuki-render-web.vercel.app` y dominio propio **`https://minasuki.farllirs.com`** (activo, TLS Let's Encrypt, verificado).
+
+### Opción A — desde la CLI (despliegue actual)
 
 ```bash
 cd site
 vercel --prod
 ```
 
-Si es el primer despliegue, cree/linkee el proyecto (`vercel link`) y elija `site` como directorio raíz.
+El proyecto ya está linkeado en `site/.vercel` (ignorado por git) y el despliegue se hace desde `site/`. La primera vez `vercel link --yes --project minasuki-render-web` crea el enlace.
 
-### Opción B — desde GitHub (recomendado para cambios continuos)
+> Nota: el intento de `vercel git connect` en Termux falló porque la cuenta de Vercel aún no tiene una *Login Connection* de GitHub; el despliegue por CLI funciona sin ese vínculo. Si más adelante se conecta GitHub en Vercel, configurar **Root Directory = `site`**, producción en rama `web`.
+
+### Opción B — desde GitHub (recomendado para automatizar cuando se conecte)
 
 1. En Vercel: **Add New → Project → Import Git Repository** `farllirs/minasuki-render`.
 2. Rama de producción: **`web`**.
@@ -54,29 +59,23 @@ Cada push a `web` que toque `site/` vuelve a desplegar la página; los cambios e
 
 ## Vincular dominio con Cloudflare
 
-Supongamos que el subdominio elegido es `render.tu-dominio.com` (o el que se acuerde con el Señor). El dominio debe estar en Cloudflare.
+Dominio y subdominio acordados: **`minasuki.farllirs.com`** (zona `farllirs.com` en Cloudflare).
 
-1. En Vercel, dentro del proyecto de la web: **Settings → Domains → Add**, escriba el subdominio elegido.
+1. En Vercel, dentro del proyecto `minasuki-render-web`: **Settings → Domains → Add**, escriba `minasuki.farllirs.com`.
 2. Vercel mostrará el destino DNS. Normalmente es un `CNAME`:
    - **Tipo:** `CNAME`
-   - **Nombre:** `render` (o el subdominio acordado)
+   - **Nombre:** `minasuki`
    - **Destino:** `cname.vercel-dns.com`
    - **Proxy de Cloudflare:** **DNS only** (nube gris) para la configuración más simple; o **Proxied** (nube naranja) con SSL/TLS **Full (strict)** si desea que Cloudflare quede al frente.
-3. Cree o actualice el registro en Cloudflare → dominio → **DNS → Records**.
+3. Cree o actualice el registro en Cloudflare → `farllirs.com` → **DNS → Records**.
 4. Espere la verificación de Vercel y compruebe:
    ```bash
-   curl -I https://render.tu-dominio.com/
+   curl -I https://minasuki.farllirs.com/
    ```
 
-### Actualizar metadatos al fijar dominio
+### Metadatos actualizados
 
-En `site/index.html`, sustituir las rutas relativas de Open Graph/Twitter por URLs absolutas cuando exista dominio final:
-
-```html
-<meta property="og:url" content="https://render.tu-dominio.com/">
-<meta property="og:image" content="https://render.tu-dominio.com/assets/hero.png">
-<meta name="twitter:image" content="https://render.tu-dominio.com/assets/hero.png">
-```
+`site/index.html` ya incluye las URLs absolutas para `https://minasuki.farllirs.com/` (`canonical`, `og:url`, `og:image`, `twitter:image`).
 
 ## Pasarela / API (opcional)
 
@@ -94,3 +93,10 @@ La guía completa de endpoints, token y SSRF está en [`../gateway/README.md`](.
 - Este directorio no guarda tokens ni credenciales.
 - No confirmar `.env`, `.env.local`, `.dev.vars`, `.vercel/` ni `.wrangler/` (ya están ignorados en la raíz).
 - El formulario de búsqueda no existe en esta página: es una presentación estática; la búsqueda real se consume desde `minasuki-render` o directamente contra la API.
+
+## Estado del despliegue (2026-12-17)
+
+- **Rama:** `web` · **Directorio:** `site/` · **Proyecto Vercel:** `minasuki-render-web` (`nixs-projects-b00f1865`).
+- **URL Vercel:** `https://minasuki-render-web.vercel.app` (HTTP 200).
+- **Dominio:** `https://minasuki.farllirs.com` — CNAME `minasuki → cname.vercel-dns.com` (DNS only) y TXT `_vercel.farllirs.com` de verificación en Cloudflare; verificado en Vercel, TLS Let's Encrypt válido.
+- **Comprobado en vivo:** home 200 con `canonical`, `og:url`, `og:image`, `twitter:image` absolutos; CSS, JS, imágenes, fuente, marcador y `robots.txt` 200; cabeceras de seguridad y caché inmutable de `/assets/*`.
