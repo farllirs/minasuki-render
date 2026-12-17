@@ -52,7 +52,7 @@ Ubicación: `examples/workers/professional/` (untracked). Se instaló el tarball
 
 ### Pruebas base del repo (re-ejecutar en entorno limpio antes de cerrar)
 
-- `npm test` → 64/64 unitarias (incluye `net`, `server`, `gateway`, `gateway-worker`, `gateway-client`).
+- `npm test` → 78/78 unitarias (incluye `net`, `server`, `gateway`, `gateway-worker`, `gateway-client`).
 - `npm run test:visual` → 12/12 goldens, 0.000 % diff esperado.
 - Benchmarks en `tests/bench/` y baseline en `tests/bench/baseline.json`.
 - El repo no tiene `node_modules`: instalar con `npm ci` (o instalar el tarball del Release para pruebas de consumo) y limpiar antes de terminar.
@@ -85,7 +85,7 @@ No descartar reportes “solo de documentación”: muchas veces revelan huecos 
 ### F0 — Relevo y línea base
 - [ ] **0.1** Leer `PROGRESS.md`, `README.md`, `gateway/README.md` y esta plan; confirmar rama `main` y estado de `PLAN-1.1.md` (reemplazado por este archivo).
 - [ ] **0.2** Revisar `examples/workers/professional/` y las 6 imágenes finales; anotar observaciones visuales del Señor sin modificar el borrador `examples/workers/*.mjs`.
-- [ ] **0.3** Instalar dependencias y correr línea base: `npm test` (64/64), `npm run test:visual` (12/12), benchmark si el tiempo lo permite. Anotar resultados reales con fecha y entorno.
+- [ ] **0.3** Instalar dependencias y correr línea base: `npm test` (78/78), `npm run test:visual` (12/12), benchmark si el tiempo lo permite. Anotar resultados reales con fecha y entorno.
 - [ ] **0.4** Crear (si el Señor lo autoriza) la estructura `docs/evidencia/` o equivalente y el índice de casos; mantener `PROGRESS.md` y este plan al día después de cada bloque.
 
 ### F1 — Ingesta y catálogo de hallazgos

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 850px;
+    padding: 34px;
+    font-family: Inter; color: #1d312b;
+    background: #e7e0d1;
+  }
+  .sheet {
+    position: relative; width: 100%; height: 100%;
+    padding: 46px 62px 40px;
+    background: #fbf7ec;
+    border: 2px solid #1e3d35;
+    box-shadow: 0 24px 60px rgba(29,49,43,.18);
+  }
+  .inner {
+    position: absolute; inset: 12px;
+    border: 1px solid #c3a96a;
+    pointer-events: none;
+  }
+  .corner { position: absolute; width: 42px; height: 42px; border: 2px solid #c3a96a; }
+  .c1 { top: 26px; left: 26px; border-right: 0; border-bottom: 0; }
+  .c2 { top: 26px; right: 26px; border-left: 0; border-bottom: 0; }
+  .c3 { bottom: 26px; left: 26px; border-right: 0; border-top: 0; }
+  .c4 { bottom: 26px; right: 26px; border-left: 0; border-top: 0; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: #1e3d35; color: #fbf7ec;
+    display: flex; align-items: center; justify-content: center;
+    font-family: NotoSerif; font-size: 19px; font-weight: 700;
+  }
+  .brand-name { font-size: 14px; font-weight: 700; letter-spacing: 3.5px; }
+  .brand-sub { margin-top: 3px; color: #7b7463; font-family: JetBrainsMono; font-size: 8.5px; letter-spacing: 1px; }
+  .meta { color: #7b7463; font-family: JetBrainsMono; font-size: 9px; letter-spacing: 1px; text-align: right; }
+  .content { margin-top: 66px; text-align: center; }
+  .eyebrow { color: #a47f37; font-family: JetBrainsMono; font-size: 10px; font-weight: 700; letter-spacing: 4px; }
+  h1 {
+    margin: 17px 0 0; color: #1e3d35;
+    font-family: NotoSerif; font-size: 58px; font-weight: 700;
+    line-height: 1.05; letter-spacing: -1.5px;
+  }
+  .present { margin: 30px 0 0; color: #8b8371; font-size: 13px; letter-spacing: 1px; }
+  .name {
+    display: inline-block; margin-top: 13px; padding-bottom: 9px;
+    border-bottom: 1px solid #c3a96a;
+    color: #1b2f2a; font-family: NotoSerif; font-size: 43px; font-style: italic;
+  }
+  .desc { max-width: 710px; margin: 24px auto 0; color: #5f5b4e; font-size: 14px; line-height: 1.75; }
+  .details { display: flex; justify-content: center; gap: 34px; margin-top: 28px; }
+  .detail { text-align: center; }
+  .detail b { display: block; color: #1e3d35; font-family: JetBrainsMono; font-size: 13px; }
+  .detail span { display: block; margin-top: 4px; color: #938b78; font-size: 9px; letter-spacing: 1.2px; }
+  .seal {
+    position: absolute; right: 86px; bottom: 74px;
+    width: 126px; height: 126px; padding: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, #d9bd7d, #a47f37);
+    box-shadow: 0 8px 22px rgba(30,61,53,.22);
+  }
+  .seal-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    border: 1px solid #fbf7ec; background: #1e3d35;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #f8f0da;
+  }
+  .seal-top { font-family: JetBrainsMono; font-size: 6.5px; letter-spacing: 1.3px; }
+  .seal-main { margin: 4px 0 2px; font-family: NotoSerif; font-size: 34px; font-weight: 700; }
+  .seal-bottom { font-family: JetBrainsMono; font-size: 5.8px; letter-spacing: .8px; }
+  .signatures { position: absolute; left: 86px; bottom: 62px; display: flex; gap: 56px; }
+  .sign { width: 190px; text-align: center; }
+  .sign-line { height: 1px; background: #6f695b; margin-bottom: 8px; }
+  .sign b { display: block; font-family: NotoSerif; font-size: 12px; }
+  .sign span { display: block; margin-top: 3px; color: #8e8674; font-size: 8px; letter-spacing: 1px; }
+  .note { position: absolute; left: 50%; bottom: 36px; transform: translateX(-50%); color: #9b927e; font-family: JetBrainsMono; font-size: 8px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="inner"></div>
+    <div class="corner c1"></div>
+    <div class="corner c2"></div>
+    <div class="corner c3"></div>
+    <div class="corner c4"></div>
+
+    <div class="top">
+      <div class="brand">
+        <div class="logo">CN</div>
+        <div>
+          <div class="brand-name">CASA NORTE</div>
+          <div class="brand-sub">ESCUELA DE OFICIOS DIGITALES</div>
+        </div>
+      </div>
+      <div class="meta">CERTIFICADO N.º 0184<br>PROGRAMA 2026</div>
+    </div>
+
+    <div class="content">
+      <div class="eyebrow">CERTIFICADO DE FINALIZACIÓN</div>
+      <h1>Diseño de Producto Digital</h1>
+      <div class="present">Se otorga el presente reconocimiento a</div>
+      <div class="name">Valeria Montiel Ríos</div>
+      <p class="desc">por haber completado satisfactoriamente el programa intensivo de diseño de producto, investigación de usuarios, prototipado y sistemas de diseño, demostrando rigor, curiosidad y una ejecución sobresaliente.</p>
+      <div class="details">
+        <div class="detail"><b>120 H</b><span>DURACIÓN</span></div>
+        <div class="detail"><b>08</b><span>MÓDULOS</span></div>
+        <div class="detail"><b>24 OCT 2026</b><span>FECHA</span></div>
+        <div class="detail"><b>EXCELENTE</b><span>EVALUACIÓN</span></div>
+      </div>
+    </div>
+
+    <div class="seal">
+      <div class="seal-inner">
+        <div class="seal-top">CASA NORTE</div>
+        <div class="seal-main">CN</div>
+        <div class="seal-bottom">EXCELENCIA · 2026</div>
+      </div>
+    </div>
+
+    <div class="signatures">
+      <div class="sign">
+        <div class="sign-line"></div>
+        <b>Lucía Ferrer</b>
+        <span>DIRECCIÓN ACADÉMICA</span>
+      </div>
+      <div class="sign">
+        <div class="sign-line"></div>
+        <b>Andrés Salas</b>
+        <span>COORDINACIÓN DE PRODUCTO</span>
+      </div>
+    </div>
+
+    <div class="note">CASA NORTE · CIUDAD DE MÉXICO · DOCUMENTO VERIFICABLE EN CASANORTE.MX/VERIFICAR</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-17T13:42:16.059Z",
+  "results": [
+    {
+      "id": "facil",
+      "label": "Fácil: una forma con opacidad y traslación",
+      "width": 160,
+      "height": 90,
+      "fps": 6,
+      "frames": 6,
+      "bytes": 3733,
+      "frameRenderMs": 620,
+      "encodeGifMs": 53,
+      "totalMs": 673,
+      "msPerFrame": 103.4,
+      "warnings": 0,
+      "file": "output/animation-benchmark/facil.gif"
+    },
+    {
+      "id": "mediana",
+      "label": "Mediana: seis elementos con transformaciones y color",
+      "width": 320,
+      "height": 180,
+      "fps": 10,
+      "frames": 12,
+      "bytes": 55906,
+      "frameRenderMs": 1734,
+      "encodeGifMs": 88,
+      "totalMs": 1823,
+      "msPerFrame": 144.5,
+      "warnings": 0,
+      "file": "output/animation-benchmark/mediana.gif"
+    },
+    {
+      "id": "compleja",
+      "label": "Compleja: veinte elementos, varias animaciones y sombras",
+      "width": 480,
+      "height": 270,
+      "fps": 12,
+      "frames": 18,
+      "bytes": 188866,
+      "frameRenderMs": 11007,
+      "encodeGifMs": 225,
+      "totalMs": 11232,
+      "msPerFrame": 611.5,
+      "warnings": 0,
+      "file": "output/animation-benchmark/compleja.gif"
+    }
+  ]
+}

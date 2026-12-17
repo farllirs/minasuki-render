@@ -2,7 +2,7 @@
 
 > Estado del motor HTML/CSS → imagen. Última actualización: 2026-12-17 (versión **1.1.0**).
 > Plan 1.1 (`PLAN-1.1.md`): **F0–F6 completas**, incluida la prueba real 5.3 en un dominio temporal gratuito de Cloudflare sin iniciar sesión ni vincular dominio/cuenta propia. **F7 completada:** rama `web` y página estática `site/` publicada en Vercel y en `https://minasuki.farllirs.com` (Cloudflare CNAME + TLS Let's Encrypt).
-> `npm test` **64/64** en verde · 12/12 goldens visuales sin diferencias (0.000 %) · `npm pack` + instalación limpia ESM/CJS/CLI/`serve` verificados · CLIs globales `vercel` 69.4.0, `wrangler` 4.175.0 y `cf` 1.1.0 instalados. **F8 completada:** repo limpio sin `node_modules`/temporales y Release `v1.1.0` en GitHub con paquete npm + fuentes/assets para `curl` + `npm`.
+> `npm test` **78/78** en verde · 12/12 goldens visuales sin diferencias (0.000 %) · `npm pack` + instalación limpia ESM/CJS/CLI/`serve` verificados · CLIs globales `vercel` 69.4.0, `wrangler` 4.175.0 y `cf` 1.1.0 instalados. **F8 completada:** repo limpio sin `node_modules`/temporales y Release `v1.1.0` en GitHub con paquete npm + fuentes/assets para `curl` + `npm`.
 
 ## Actualización 1.1 (2026-12-17)
 
@@ -50,7 +50,7 @@
 - `site/index.html`, `styles.css`, `app.js`, `vercel.json`, `robots.txt`, `README.md`: página estática sin dependencias ni build, fuentes locales Inter/JetBrains Mono (OFL), logo SVG y salidas reales del motor (`welcome`, `levelup`, `perfil`); copiar al portapapeles, pestañas ESM/CJS/CLI, menú móvil, animaciones con `prefers-reduced-motion` y SEO/OG.
 - **Vercel:** proyecto `minasuki-render-web` (`nixs-projects-b00f1865`), despliegue de producción desde `site/` en la rama `web`; URL `https://minasuki-render-web.vercel.app`.
 - **Cloudflare:** en la zona `farllirs.com`, TXT `_vercel.farllirs.com` de verificación y CNAME `minasuki → cname.vercel-dns.com` (DNS only). Dominio verificado en Vercel y **`https://minasuki.farllirs.com`** en vivo con TLS Let's Encrypt, HTTP 200, metadatos absolutos y cabeceras de seguridad.
-- Validación local y en vivo: `node --check`, JSON, referencias locales, IDs/ARIA sin duplicados, CSS 230/230 llaves, Python HTTP 200, `node --test` **64/64**, goldens **12/12**, `npm pack --dry-run` limpio.
+- Validación local y en vivo: `node --check`, JSON, referencias locales, IDs/ARIA sin duplicados, CSS 230/230 llaves, Python HTTP 200, `node --test` **78/78**, goldens **12/12**, `npm pack --dry-run` limpio.
 - Automatización GitHub→Vercel pendiente de una *Login Connection* de GitHub en Vercel (el despliegue por CLI funciona); `main` conserva solo cliente + pasarela y `web` la web.
 
 ### Distribución y limpieza (F8)
@@ -106,7 +106,7 @@
 
 ## Pruebas
 
-- Unitarias (`node --test tests/unit/`): **64/64 verdes** (última corrida 2026-12-17), incluyendo `net.test.js` (9), `server.test.js` (6), `gateway.test.js` (6), `gateway-worker.test.js` (3) y `gateway-client.test.js` (4).
+- Unitarias (`node --test tests/unit/`): **78/78 verdes** (última corrida 2026-12-17), incluyendo `net.test.js` (9), `server.test.js` (6), `gateway.test.js` (6), `gateway-worker.test.js` (3) y `gateway-client.test.js` (4).
 - Visuales (`node tests/visual.test.js`): **12/12 fixtures, 0.000 % diff** contra goldens.
 - Cobertura: valores CSS, cascada, layout 1–7, easing/interpolación/frames, cabeceras de formato, SSRF/redirecciones/tamaño/caché, seguridad y timeout del servidor, pool/caché, parsers y handlers de pasarela, render remoto por pasarela con token, `search()`, `/search`, robustez (HTML roto, CSS inválido, imagen faltante, bucle JS, 5 000 nodos, `vars`).
 - Paquete limpio (1.1.0): PNG ESM, JPEG CJS, SVG, CLI por stdin, `serve` con auth 401/422/200, `search` exportado y `gateway/` incluido en el tarball.
@@ -160,8 +160,8 @@ Fuentes en `examples/templates/`; script `examples/render-templates.mjs`.
 
 1. **Rendimiento**: 5 000 divs simples tardan ~3,2–4,5 s en Termux/Android (antes 8–16 s; ~2,2–3,1× de mejora); 100 nodos ~186–245 ms (<300 ms). Para cargas grandes, usar `serve` con `workers` y `cache`.
 2. **CLI y shebang**: resuelto con `bin/minasuki-render`, un lanzador `/bin/sh` que resuelve el enlace de npm y localiza Node sin depender de `/usr/bin/env` (inexistente en Termux). En Windows se usa el alias `minasuki-render-node`.
-3. **Assets del README**: `assets/` y `examples/` no forman parte del paquete npm (solo del repositorio); `files` incluye `src`, `bin`, `cjs`, `fonts`, `types` y `README.md`.
-4. **CJK/emoji**: las fuentes incluidas son latinas; para CJK hay que registrar una fuente propia.
+3. **Assets del README**: `assets/` y `examples/` no forman parte del paquete npm; `files` incluye `src`, `bin`, `cjs`, `fonts`, `types`, `gateway` y `README.md`.
+4. **CJK/emoji**: las fuentes incluidas son latinas; un glifo ausente puede aparecer como tofu o quedar en blanco. Para CJK hay que registrar una fuente propia.
 5. **CSS no soportado**: transformaciones 3D (`rotateX`, `perspective`), `position: sticky` avanzado, `backdrop-filter`; se ignoran con warning cuando aplica.
 6. **Red**: desactivada por defecto; `allowNetwork` bloquea IPs privadas (anti-SSRF) o `gateway` enruta todo por la pasarela propia. La prueba real 5.3 ya se validó con un dominio temporal gratuito de Cloudflare (`wrangler deploy --temporary`, sin login ni dominio propio); el despliegue permanente en dominio/cuenta del usuario es opcional.
 
@@ -179,3 +179,26 @@ Fuentes en `examples/templates/`; script `examples/render-templates.mjs`.
 - `tests/unit/`, `tests/fixtures/`, `tests/golden/` — pruebas.
 - `examples/templates/`, `examples/out/` — plantillas y resultados.
 - `assets/` — imágenes del README generadas por el motor.
+
+
+## Revisión de hallazgos de Minasuki Docs (2026-12-17)
+
+- E3: se añadió el pintado de `background-clip:text` para gradientes y colores sólidos.
+- E4: se corrigió la creación de pistas implícitas, la colocación con líneas/span y el dimensionado de filas que abarcan varias pistas; se añadió un warning si un elemento Grid con texto queda sin dimensiones visibles.
+- E2/E5: los glifos ausentes ahora avisan con `font-glyph`; `backdrop-filter` avisa que se ignora.
+- La revisión de regresiones del 2026-12-17 aportó nuevos casos B1–B9. Se corrigieron y probaron B1/B1b (fondo de `body` y márgenes exteriores), B2 (pseudo-elementos vacíos), B3 (`vars` como custom properties), B4 (`inline-block` wrap/márgenes), B5 (retardo GIF), B6 (`left` animado), B7 (shorthand `background` en keyframes) y B8 (alto automático mínimo 1 px). B9 quedó descrito con precisión: los glifos ausentes pueden renderizar tofu; se actualizó el warning.
+- Hallazgos de empaquetado: lockfile alineado a 1.1.1; condiciones de tipos ESM/CJS separadas; wrapper CJS expone las funciones disponibles, espera el registro de fuentes y propaga errores de importación; `-h` sin valor muestra ayuda y con valor configura alto. `npm pack --dry-run` cuenta 79 entradas en el paquete local.
+- E1 corresponde al enlace de Node/npm del entorno, no al motor. En este Termux, Node inicia con `env -u LD_LIBRARY_PATH`; el valor heredado de `LD_LIBRARY_PATH` provoca la carga de una `libc++_shared.so` incompatible.
+- Validación local del 2026-12-17: `npm test` 78/78, `npm run test:visual` 12/12 con 0.000 % diff, regresiones B1–B8 8/8, importación ESM/CJS y CLI `-h` verificadas. Cambios solo locales; no se ha hecho push ni se tocó la rama/web.
+
+
+## Actualización 1.1.1 (2026-12-17)
+
+Versión de mantenimiento con correcciones de inline-block y márgenes, pseudo-elementos vacíos, variables CSS desde `vars`, propagación del fondo de `body`, temporización GIF, abreviaturas de fondo en keyframes y alineación de APIs ESM/CJS/tipos/CLI.
+
+- Verificación local en Termux/Android arm64: unitarias **78/78**, visuales **12/12 (0.000 % diff)**; importación ESM, CommonJS y ayuda CLI también verificadas.
+- Verificación adicional del motor en Ubuntu 24.04.5 x86_64, Node 22.23.5: render PNG, CLI, CJS, servidor y caso de 5 000 nodos completados; límites y cobertura por entorno constan en `RELEASE-NOTES-1.1.1.md`.
+- Release de fuentes prevista como **1.1.1**. El tarball de fuente excluye dependencias descargadas y pruebas; conserva los ejemplos y sus renders. El repositorio mantiene las pruebas para desarrollo.
+- La pasarela y la web conservan sus contratos actuales; no se realizaron cambios en el sitio.
+
+- **Versionado y reversión:** `v1.1.0` se conserva como release anterior; `v1.1.1` se publica con tag propio, paquete npm `.tgz`, fuente sin `node_modules/` ni `tests/`, y notas con instrucciones para reinstalar la versión anterior.

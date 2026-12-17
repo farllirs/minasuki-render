@@ -1,0 +1,15 @@
+{
+  "width": 500,
+  "height": 500,
+  "fps": 12,
+  "durationSeconds": 3,
+  "frames": 36,
+  "gifBytes": 348114,
+  "frameRenderMs": 17692,
+  "encodeGifMs": 1005,
+  "totalMs": 18696,
+  "warnings": 0,
+  "logoSource": "assets/logo.svg",
+  "gif": "output/animation-benchmark/loading-minasuki.gif",
+  "html": "output/animation-benchmark/loading-minasuki.html"
+}

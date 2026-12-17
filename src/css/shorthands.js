@@ -153,8 +153,8 @@ function expandShorthandUncached(p, v) {
       const rs = t[0] || 'auto', cs = t[1] ?? rs, re = t[2] ?? rs, ce = t[3] ?? cs;
       return [['grid-row-start', rs], ['grid-column-start', cs], ['grid-row-end', re], ['grid-column-end', ce]];
     }
-    case 'grid-column': { const t = tokens(v); return [['grid-column-start', t[0]], ['grid-column-end', t[1] || 'auto']]; }
-    case 'grid-row': { const t = tokens(v); return [['grid-row-start', t[0]], ['grid-row-end', t[1] || 'auto']]; }
+    case 'grid-column': { const t = tokens(v); const start = t[0] === 'span' && /^\d+$/.test(t[1] || '') ? `span ${t[1]}` : t[0]; return [['grid-column-start', start], ['grid-column-end', t[0] === 'span' && t.length === 2 ? 'auto' : t[1] || 'auto']]; }
+    case 'grid-row': { const t = tokens(v); const start = t[0] === 'span' && /^\d+$/.test(t[1] || '') ? `span ${t[1]}` : t[0]; return [['grid-row-start', start], ['grid-row-end', t[0] === 'span' && t.length === 2 ? 'auto' : t[1] || 'auto']]; }
     default:
       return null;
   }

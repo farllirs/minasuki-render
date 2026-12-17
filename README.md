@@ -24,6 +24,22 @@ Minasuki Render convierte HTML y CSS en imágenes desde Node. Hace layout real c
 
 Sirve para tarjetas sociales, previews, banners, certificados, niveles de Discord o cualquier imagen que hoy generarías abriendo un navegador.
 
+## Novedades de la versión 1.1.1
+
+Esta actualización afina layout, CSS y animaciones, y alinea las interfaces ESM, CommonJS y CLI:
+
+- `inline-block` ahora ajusta línea y respeta márgenes; también se conservan los márgenes exteriores en altura automática.
+- `::before` y `::after` decorativos con `content: ""` se generan, y `vars` puede definir propiedades CSS personalizadas como `--accent`.
+- El fondo sólido de `body` cubre el lienzo; los fondos abreviados de `@keyframes` se expanden y el intervalo de GIF respeta los milisegundos esperados.
+- CommonJS expone las mismas APIs principales que ESM, el registro de fuentes propaga errores y `-h` muestra ayuda cuando no recibe un valor.
+- Tipos ESM/CJS y metadatos del paquete quedan alineados.
+
+Pruebas locales en Termux sobre Android: 78/78 unitarias y 12/12 comparaciones visuales, con diferencia de píxeles de 0.000 %. La documentación de cambios y límites está en [RELEASE-NOTES-1.1.1.md](RELEASE-NOTES-1.1.1.md).
+
+<p align="center">
+  <img src="assets/readme/version-1.1.1/loading-minasuki.gif" alt="Animación de carga de Minasuki Render: el icono aparece, gira y se desvanece" width="300">
+</p>
+
 ## Salidas reales
 
 <p align="center">
@@ -38,33 +54,27 @@ node examples/render-templates.mjs
 
 ## Instalación
 
-El paquete se distribuye como **GitHub Release** (`v1.1.0`), sin depender de publicar en el registro npm. No hace falta iniciar sesión en npm: las dependencias públicas las resuelve npm y el paquete se descarga del Release.
+El paquete se distribuye como **GitHub Release**, sin depender de publicar en el registro npm. Este comando consulta la última release publicada y descarga automáticamente su `.tgz`:
 
 ### Paquete npm (recomendado)
 
 ```bash
-curl -fL -o minasuki-render-1.1.0.tgz \
-  https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz
-npm install ./minasuki-render-1.1.0.tgz
-```
-
-También se puede instalar directo desde la URL:
-
-```bash
-npm install https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz
+asset_url="$(curl -fsSL https://api.github.com/repos/farllirs/minasuki-render/releases/latest | node -e 'let s="";process.stdin.on("data",x=>s+=x).on("end",()=>{const r=JSON.parse(s);const a=r.assets.find(x=>/^minasuki-render-.+\.tgz$/.test(x.name));if(!a){console.error("La última release no contiene el paquete .tgz");process.exitCode=1}else process.stdout.write(a.browser_download_url)})')"
+curl -fL "$asset_url" -o minasuki-render.tgz
+npm install ./minasuki-render.tgz
 ```
 
 ### Código fuente + assets reales
 
 ```bash
-curl -fL -o minasuki-render-1.1.0-source.tar.gz \
-  https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0-source.tar.gz
-tar -xzf minasuki-render-1.1.0-source.tar.gz
-cd minasuki-render-1.1.0
+asset_url="$(curl -fsSL https://api.github.com/repos/farllirs/minasuki-render/releases/latest | node -e 'let s="";process.stdin.on("data",x=>s+=x).on("end",()=>{const r=JSON.parse(s);const a=r.assets.find(x=>/^minasuki-render-.+-source\.tar\.gz$/.test(x.name));if(!a){console.error("La última release no contiene el tarball de fuentes");process.exitCode=1}else process.stdout.write(a.browser_download_url)})')"
+curl -fL "$asset_url" -o minasuki-render-source.tar.gz
+tar -xzf minasuki-render-source.tar.gz
+cd minasuki-render-1.1.1
 npm ci
 ```
 
-El paquete npm incluye `src/`, `bin/`, `cjs/`, `fonts/`, `types/`, `gateway/` y `README.md` (78 archivos, sin `node_modules`). El tarball de código fuente añade `tests/`, `examples/`, `assets/readme/` y la documentación del repositorio, también sin `node_modules` ni archivos de entorno.
+El paquete npm incluye `src/`, `bin/`, `cjs/`, `fonts/`, `types/`, `gateway/` y `README.md`, sin `node_modules`. El tarball de fuentes de la release incluye el código y la documentación de uso; omite `node_modules/`, `tests/` y `examples/`. El tarball de fuentes omite `tests/` y dependencias descargadas; conserva `examples/` y sus renders para mostrar el uso. El repositorio Git mantiene las pruebas unitarias y visuales para desarrollo.
 
 ## Primer render
 
@@ -119,7 +129,7 @@ minasuki-render serve --port 3000 --gateway-url https://mi-pasarela.vercel.app -
 
 ## Pasarela propia y búsqueda (v1.1)
 
-La carpeta [`gateway/`](gateway) es una pasarela gratuita para Vercel (y alternativa en Cloudflare Workers con `gateway/wrangler.toml`), sin dependencias npm ni claves de terceros: búsqueda web/imágenes con fuentes públicas sin clave (Wikipedia, Wikimedia Commons, Openverse, Google News RSS, DuckDuckGo/Bing con respaldo) y proxy controlado de recursos (`/api/fetch`, `/api/image`) con allowlist de tipos, límite de tamaño, bloqueo SSRF y rate limit. Los pasos de despliegue en Vercel y Cloudflare están en [`gateway/README.md`](gateway/README.md). Para probar sin cuenta ni dominio propio: `cd gateway && wrangler deploy --temporary`.
+La carpeta [`gateway/`](gateway) es una pasarela gratuita para Vercel (y alternativa en Cloudflare Workers con `gateway/wrangler.toml`), sin dependencias npm ni claves de terceros: búsqueda web/imágenes con fuentes públicas sin clave (Wikipedia, Wikimedia Commons, Openverse, Google News RSS, DuckDuckGo/Bing con respaldo) y proxy controlado de recursos (`/api/fetch`, `/api/image`) con allowlist de tipos, límite de tamaño, bloqueo SSRF y rate limit. El paquete principal requiere Node ≥18; la pasarela independiente requiere Node ≥20. Los pasos de despliegue en Vercel y Cloudflare están en [`gateway/README.md`](gateway/README.md). Para probar sin cuenta ni dominio propio: `cd gateway && wrangler deploy --temporary`.
 
 Con la pasarela configurada, **todo recurso remoto del HTML** (imágenes, CSS, `@import`, fuentes, `<script src>`) se pide a `${gateway.url}/api/fetch?url=...&as=...` y el motor **no abre conexiones directas a internet**; no hace falta `allowNetwork`.
 
@@ -164,7 +174,7 @@ Rendimiento y servidor (v1.1): cachés compartidas de fuentes/CSS/colores/shorth
 
 - **Layout:** block, inline, inline-block, flex, grid con `auto-fill`/`auto-fit` y `minmax`, tablas con `thead`/`tbody`, listas, `position`, `z-index`, `overflow`, `box-sizing` y colapso de márgenes.
 - **CSS:** especificidad, `!important`, herencia, pseudo-clases, `::before`/`::after`, `var()`, `calc()`, `min()`, `max()`, `clamp()` y `@media`.
-- **Pintado:** múltiples fondos, gradientes linear/radial/repeating, imágenes, bordes por lado, `border-radius`, `outline`, `box-shadow` (incluye `inset`), `text-shadow`, `transform`, `opacity`, `filter`, `clip-path` y `mix-blend-mode`.
+- **Pintado:** múltiples fondos, gradientes linear/radial/repeating, `background-clip:text` con gradientes y colores sólidos, imágenes, bordes por lado, `border-radius`, `outline`, `box-shadow` (incluye `inset`), `text-shadow`, `transform`, `opacity`, `filter`, `clip-path` y `mix-blend-mode`.
 - **Texto y fuentes:** 12 TTF incluidas, `@font-face`, `@import`, `<link>`, WOFF2, fuentes remotas con `allowNetwork`, `letter-spacing`, `word-spacing`, `text-align`, `text-indent`, `text-transform`, `text-decoration`, `white-space`, `word-break`, `overflow-wrap`, `text-overflow: ellipsis` y `-webkit-text-stroke`.
 - **JavaScript:** `<script>` clásicos y `DOMContentLoaded` en un sandbox QuickJS con mini DOM, `setTimeout`/`setInterval` y corte de bucles infinitos.
 - **Animación:** `@keyframes` a GIF, APNG o SVG animado; también frames RGBA para tu propio codificador.
@@ -186,12 +196,14 @@ Rendimiento y servidor (v1.1): cachés compartidas de fuentes/CSS/colores/shorth
 | Formato | Extensión | Notas |
 |---|---|---|
 | PNG | `.png` | RGBA, `scale` para pixel ratio |
-| JPEG | `.jpg` / `.jpeg` | `quality` 1–100 |
+| JPEG | `.jpg` / `.jpeg` | `quality` 1–100; en gráficos planos PNG/WebP puede pesar menos |
 | WebP | `.webp` | WASM, `quality` 1–100 |
 | SVG | `.svg` | Estático o animado con `svg.animated` |
 | GIF | `.gif` | Requiere `animate`; paleta y dithering |
 | APNG | `.apng` | Animación con canal alfa |
 | raw | — | `{ data, width, height }` RGBA para tu encoder |
+
+BMP y otros formatos no listados se rechazan como formatos no soportados.
 
 ## Animación
 
@@ -237,7 +249,7 @@ Cada frame reconstruye el árbol de cajas y el layout si la animación toca prop
 | `format` | `Format` | `'png'` | Formato de salida |
 | `quality` | `number` | `90` | Calidad JPEG/WebP |
 | `background` | `string` | — | Color de fondo CSS |
-| `vars` | `Record<string, string>` | — | Variables `--nombre` inyectadas |
+| `vars` | `Record<string, string>` | — | Inyecta propiedades CSS `--nombre` y sustituye marcadores `{{nombre}}` en el HTML |
 | `fonts` | `FontSpec[]` | — | Fuentes locales, en buffer o URL |
 | `baseDir` | `string` | `process.cwd()` | Base para rutas e imágenes |
 | `allowNetwork` | `boolean` | `false` | Permite recursos HTTP(S) directos (bloquea IPs privadas) |
@@ -343,23 +355,26 @@ node examples/server.mjs     # servidor HTTP
 
 ## Pruebas
 
+> Esta sección aplica al repositorio Git; el tarball de fuentes de la release no incluye la carpeta `tests/`.
+
 ```bash
-npm test              # 64 pruebas unitarias
+npm test              # 78 pruebas unitarias
 npm run test:visual   # 12 fixtures contra goldens (pixelmatch)
 ```
 
-La suite cubre valores CSS, cascada, layout block/flex/grid/tabla, easing e interpolación, cabeceras de formato y robustez: HTML roto, CSS inválido, imágenes faltantes, bucles JS, 5 000 nodos y `vars`.
+La suite cubre valores CSS, cascada, layout block/flex/grid/tabla, easing e interpolación, cabeceras de formato y robustez: HTML roto, CSS inválido, imágenes faltantes, bucles JS, 5 000 nodos y `vars`. La verificación local del 17-12-2026 pasó 78/78 unitarias y 12/12 fixtures visuales (0.000 % diff); incluye regresiones para inline-block, pseudo-elementos vacíos, `vars`, fondo de `body`, márgenes colapsados, tiempos GIF y animaciones.
 
 ## Rendimiento y límites
 
 - En Termux/Android, 5 000 divs simples tardan aproximadamente **4–5 s** tras las cachés de v1.1 (antes 8–16 s; benchmark en `tests/bench/`). Para cargas grandes, usa el servidor con `workers` y caché o divide el trabajo en varias imágenes.
 - Los assets remotos están desactivados por defecto; `allowNetwork` habilita HTTP(S) directos y bloquea IPs privadas para evitar SSRF, o usa `gateway` para enrutar todo por tu pasarela.
 - El sandbox JS está pensado para scripts de presentación, no para aplicaciones completas.
-- Las transformaciones 3D (`rotateX`, `perspective`), `position: sticky` avanzado y `backdrop-filter` no están implementados; se ignoran con warning cuando corresponde.
+- Las transformaciones 3D (`rotateX`, `perspective`), `position: sticky` avanzado y `backdrop-filter` no están implementados; `backdrop-filter` emite un warning y se pinta sin desenfoque.
+- Las fuentes incluidas no cubren emojis a color ni CJK. Un glifo ausente emite `font-glyph`; se puede registrar una fuente de contornos compatible, aunque las fuentes de emoji a color no se rasterizan como emoji a color.
 
 ## Fuentes
 
-Las fuentes incluidas están en [`fonts/`](fonts) bajo SIL OFL 1.1. Si necesitas CJK, emojis o una tipografía corporativa, regístrala tú:
+Las fuentes incluidas están en [`fonts/`](fonts) bajo SIL OFL 1.1. Si necesitas CJK, símbolos o una tipografía corporativa, registra una fuente de contornos compatible. Las fuentes de emoji a color no están soportadas:
 
 ```js
 await render(html, {
@@ -367,6 +382,25 @@ await render(html, {
   allowNetwork: true,
 });
 ```
+
+## Historial de versiones y reversión
+
+Cada versión publicada conserva su etiqueta, notas y archivos descargables en [GitHub Releases](https://github.com/farllirs/minasuki-render/releases). La versión anterior sigue disponible para volver atrás:
+
+| Versión | Estado |
+|---|---|
+| [1.1.1](https://github.com/farllirs/minasuki-render/releases/tag/v1.1.1) | Correcciones de layout, CSS, GIF y APIs.
+| [1.1.0](https://github.com/farllirs/minasuki-render/releases/tag/v1.1.0) | Versión anterior conservada.
+
+Para reinstalar 1.1.0 desde su artefacto sin depender de que sea la última versión:
+
+```bash
+curl -fL -o minasuki-render-1.1.0.tgz \
+  https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz
+npm install ./minasuki-render-1.1.0.tgz
+```
+
+Guarda el `.tgz` de la versión usada si necesitas repetir la reversión sin red.
 
 ## Licencia
 

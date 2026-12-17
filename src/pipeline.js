@@ -91,7 +91,7 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
 
   checkpoint();
   // 4. cascade
-  computeStyles(doc, sheets, { width, height: heightOpt === 'auto' ? 600 : heightOpt, warnings: warn, rootFontSize: 16 });
+  computeStyles(doc, sheets, { width, height: heightOpt === 'auto' ? 600 : heightOpt, warnings: warn, rootFontSize: 16, vars: opts.vars });
   mark('cascade');
 
   // 4b. static render at a given animation time
@@ -143,14 +143,15 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     return id;
   };
   const scene = buildScene(root, layout.width, layout.height, paintCtx);
-  if (opts.background) {
-    scene.nodes.unshift({ tag: 'rect', attrs: { x: 0, y: 0, width: layout.width, height: layout.height, fill: opts.background } });
+  const canvasBackground = getCanvasBackground(doc, opts.background);
+  if (canvasBackground) {
+    scene.nodes.unshift({ tag: 'rect', attrs: { x: 0, y: 0, width: layout.width, height: layout.height, fill: canvasBackground } });
   }
   const svg = sceneToSvg(scene);
   checkpoint();
   mark('paint+svg');
 
-  return { svg, width: layout.width, height: layout.height, scene, doc, root, fonts: fm, warnings, net, idMap, sheets, resolveImage, opts, timings };
+  return { svg, width: layout.width, height: layout.height, scene, canvasBackground, doc, root, fonts: fm, warnings, net, idMap, sheets, resolveImage, opts, timings };
 }
 
 const uaSheetCache = new Map();
@@ -168,6 +169,17 @@ function getUaSheets(mediaCtx) {
     if (uaSheetCache.size > UA_SHEET_CACHE_LIMIT) uaSheetCache.delete(uaSheetCache.keys().next().value);
   }
   return pending;
+}
+
+function getCanvasBackground(doc, override) {
+  if (override) return override;
+  const htmlStyle = getDocumentElement(doc)?.__s || {};
+  const bodyStyle = getBody(doc)?.__s || {};
+  const htmlHasBackground = (htmlStyle['background-image'] && htmlStyle['background-image'] !== 'none')
+    || (htmlStyle['background-color'] && htmlStyle['background-color'] !== 'transparent' && htmlStyle['background-color'] !== 'rgba(0,0,0,0)');
+  if (htmlHasBackground) return null;
+  const color = bodyStyle['background-color'];
+  return color && color !== 'transparent' && color !== 'rgba(0,0,0,0)' ? color : null;
 }
 
 function applyVars(html, vars) {

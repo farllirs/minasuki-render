@@ -196,19 +196,29 @@ export function layoutInline(box, maxWidth, fm, ctx) {
       continue;
     }
     if (tok.type === 'atom') {
-      const measured = ctx.measureAtom(tok.box, Math.max(0, availBase - cur.w));
+      // Mide el átomo contra el ancho de línea completo; medirlo contra el
+      // espacio restante lo encogía hasta cero e impedía que saltara de línea.
+      const measured = ctx.measureAtom(tok.box, availBase);
       const spaceW = cur.pendingSpace ? cur.pendingSpace.w : 0;
+      const margins = inlineMargins(tok.box.s, ctx, availBase);
+      const outerW = margins.left + measured.width + margins.right;
+      const outerH = margins.top + measured.height + margins.bottom;
       cur.pendingSpace = null;
-      if (cur.frags.length && cur.w + spaceW + measured.width > availBase + 0.01 && shouldWrap(tok.box.s)) {
+      if (cur.frags.length && cur.w + spaceW + outerW > availBase + 0.01 && shouldWrap(tok.box.s)) {
         commitLine(false);
-      } else if (cur.pendingSpace) { cur.w += spaceW; }
+      } else if (spaceW) {
+        cur.frags.push(makeFrag({ type: 'space', w: spaceW, str: ' ', style: tok.box.s, el: tok.box.el, ancestors: tok.ancestors }, cur.w, 0, 0));
+        cur.w += spaceW;
+      }
       const atom = { type: 'atom', box: tok.box, measured, style: tok.box.s, el: tok.box.el, ancestors: tok.ancestors };
-      const frag = makeFrag(atom, cur.w, 0, measured.height);
+      const frag = makeFrag(atom, cur.w + margins.left, margins.top, measured.height);
       frag.atom = true;
+      frag.marginTop = margins.top;
+      frag.marginBottom = margins.bottom;
       if (tok.box.s['vertical-align']) frag.vAlign = tok.box.s['vertical-align'];
       cur.frags.push(frag);
-      cur.w += measured.width;
-      addMetrics(cur, tok.box.s, fm, ctx, measured.height);
+      cur.w += outerW;
+      addMetrics(cur, tok.box.s, fm, ctx, outerH);
       continue;
     }
     // word
@@ -271,6 +281,17 @@ export function layoutInline(box, maxWidth, fm, ctx) {
   return result;
 }
 
+
+function inlineMargins(style = {}, ctx, width) {
+  const size = parseFloat(style['font-size']) || 16;
+  const result = {};
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    const value = parseLength(style[`margin-${side}`], { ...ctx, fontSize: size });
+    result[side] = value && !value.auto ? value.px + (value.pct / 100) * width : 0;
+  }
+  return result;
+}
+
 function addMetrics(cur, style, fm, ctx, extra) {
   const { ascent, descent } = ascentDescent(style, fm, ctx);
   if (extra) {
@@ -308,9 +329,9 @@ function finalizeLine(cur, box, ctx, fm, avail, indent, isLast) {
     if (!f.atom) continue;
     const va = f.vAlign || 'baseline';
     const ah = f.measured?.height || 0;
-    if (va === 'baseline') f.y = baseline - ah;
-    else if (va === 'top' || va === 'text-top') f.y = 0;
-    else if (va === 'bottom' || va === 'text-bottom') f.y = h - ah;
+    if (va === 'baseline') f.y = baseline - ah + (f.marginTop || 0);
+    else if (va === 'top' || va === 'text-top') f.y = f.marginTop || 0;
+    else if (va === 'bottom' || va === 'text-bottom') f.y = h - ah - (f.marginBottom || 0);
     else if (va === 'middle') f.y = baseline - ah / 2 - (fm.ascent(f.measured?.face, f.measured?.fs || 16) * 0.5);
     else if (va === 'sub') f.y = baseline - ah + (fm.descent(null, f.measured?.fs || 16) * 0.5);
     else if (va === 'super') f.y = baseline - ah - (f.measured?.fs || 16) * 0.35;

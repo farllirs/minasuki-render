@@ -1,0 +1,29 @@
+import type {
+  FontSpec,
+  FramesResult,
+  RenderInput,
+  RenderOptions,
+  Renderer,
+  SearchOptions,
+  SearchResponse,
+  ServeOptions,
+  ServerHandle,
+  RenderPoolOptions,
+  RenderPool,
+  RawImage,
+} from './index.js';
+
+declare const api: {
+  render(input: string | RenderInput, opts?: RenderOptions): Promise<Buffer | string | RawImage>;
+  renderFrames(input: string | RenderInput, opts?: RenderOptions): Promise<FramesResult>;
+  createRenderer(defaults?: RenderOptions): Renderer;
+  registerFont(spec: FontSpec): FontSpec;
+  serve(opts?: ServeOptions): Promise<ServerHandle>;
+  search(query: string, opts?: SearchOptions): Promise<SearchResponse>;
+  renderDocument(input: string | RenderInput, opts?: RenderOptions, hooks?: object): Promise<unknown>;
+  createRenderPool(size?: number, opts?: RenderPoolOptions): Promise<RenderPool>;
+  defaultPoolSize(): number;
+  default: typeof api;
+};
+
+export = api;

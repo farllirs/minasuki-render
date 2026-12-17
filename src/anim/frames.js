@@ -71,7 +71,7 @@ export async function renderAnimatedFrames(result, input, opts = {}) {
         return `n${nodeCounter.n++}`;
       };
       const scene = buildScene(rroot, layout.width, layout.height, paintCtx);
-      if (opts.background) scene.nodes.unshift({ tag: 'rect', attrs: { x: 0, y: 0, width: layout.width, height: layout.height, fill: opts.background } });
+      if (result.canvasBackground) scene.nodes.unshift({ tag: 'rect', attrs: { x: 0, y: 0, width: layout.width, height: layout.height, fill: result.canvasBackground } });
       const svg = sceneToSvg(scene);
       const rgba = await svgToRGBA(svg, layout.width, layout.height, scale);
       outW = rgba.width; outH = rgba.height;

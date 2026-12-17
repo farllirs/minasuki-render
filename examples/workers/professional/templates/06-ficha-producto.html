@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1100px; height: 800px;
+    display: flex;
+    background: #f5efe4;
+    font-family: Inter; color: #2b2119;
+  }
+  .visual {
+    position: relative; width: 470px; flex-shrink: 0;
+    background: #4a1d2b; color: #f5e9d7;
+    overflow: hidden;
+  }
+  .visual .glow {
+    position: absolute; top: -170px; left: -120px;
+    width: 470px; height: 470px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(210,150,98,.32), rgba(210,150,98,0));
+  }
+  .visual .stripe {
+    position: absolute; right: -70px; bottom: -40px;
+    width: 230px; height: 320px;
+    background: #6a2b3d; transform: rotate(24deg);
+  }
+  .visual-top {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    padding: 31px 32px 0;
+  }
+  .visual-brand { font-family: JetBrainsMono; font-size: 8.5px; letter-spacing: 2.2px; }
+  .visual-brand b { display: block; font-family: NotoSerif; font-size: 15px; letter-spacing: 1px; }
+  .sca {
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 1px solid rgba(245,233,215,.42);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .sca b { font-family: JetBrainsMono; font-size: 15px; }
+  .sca span { margin-top: 1px; color: #cdb9a4; font-family: JetBrainsMono; font-size: 5.5px; letter-spacing: .7px; }
+  .bag {
+    position: absolute; left: 110px; top: 152px;
+    width: 250px; height: 352px;
+    border-radius: 16px 16px 20px 20px;
+    background: linear-gradient(135deg, #ead8b9, #d9bd97);
+    box-shadow: 0 34px 50px rgba(24,9,14,.42);
+  }
+  .bag::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 28px;
+    border-radius: 16px 16px 0 0;
+    background: #cdb18b;
+    border-bottom: 1px solid rgba(91,55,37,.18);
+  }
+  .bag::after {
+    content: ""; position: absolute; top: 12px; left: 50%; width: 88px; height: 10px;
+    transform: translateX(-50%); border-radius: 999px;
+    border: 1px solid rgba(91,55,37,.28);
+  }
+  .label {
+    position: absolute; left: 24px; right: 24px; top: 66px;
+    padding: 20px 17px 17px;
+    background: #f6eddc; border-radius: 8px;
+    text-align: center; color: #3a251b;
+    box-shadow: 0 4px 12px rgba(58,37,27,.12);
+  }
+  .label-top { color: #8a6047; font-family: JetBrainsMono; font-size: 6.5px; letter-spacing: 1.5px; }
+  .label h2 { margin: 8px 0 0; font-family: NotoSerif; font-size: 27px; line-height: 1; letter-spacing: -.5px; }
+  .label .origin { margin-top: 5px; color: #9a6a4e; font-family: JetBrainsMono; font-size: 7px; letter-spacing: 1px; }
+  .label .rule { width: 42px; height: 1px; margin: 12px auto; background: #c9a477; }
+  .label .notes { color: #75563f; font-size: 8.5px; line-height: 1.6; }
+  .label .weight { margin-top: 11px; color: #8d6d52; font-family: JetBrainsMono; font-size: 7px; letter-spacing: .8px; }
+  .seal {
+    position: absolute; right: 47px; bottom: 53px;
+    width: 86px; height: 86px; border-radius: 50%;
+    background: #b5743f; color: #f8eedb;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transform: rotate(-8deg);
+    box-shadow: 0 8px 16px rgba(24,9,14,.25);
+  }
+  .seal b { font-family: NotoSerif; font-size: 18px; }
+  .seal span { margin-top: 2px; font-family: JetBrainsMono; font-size: 5.5px; letter-spacing: .6px; }
+  .visual-foot {
+    position: absolute; left: 32px; bottom: 31px;
+    color: #cbb5a1; font-family: JetBrainsMono; font-size: 7px; letter-spacing: 1.3px;
+  }
+  .detail { position: relative; flex: 1; padding: 47px 48px 140px; display: flex; flex-direction: column; }
+  .eyebrow { color: #a2633f; font-family: JetBrainsMono; font-size: 9px; font-weight: 700; letter-spacing: 2.2px; }
+  h1 { margin: 15px 0 0; font-family: NotoSerif; font-size: 58px; line-height: .98; letter-spacing: -1.6px; }
+  .sub { margin: 10px 0 0; color: #8a7764; font-size: 13px; letter-spacing: .2px; }
+  .desc { margin: 26px 0 0; color: #695b4d; font-size: 12.5px; line-height: 1.75; }
+  .notes-row { display: flex; gap: 9px; margin-top: 24px; }
+  .note {
+    padding: 8px 11px; border-radius: 999px;
+    background: #e9ddc8; color: #71543c;
+    font-family: JetBrainsMono; font-size: 8px; letter-spacing: .5px;
+  }
+  .specs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 26px; margin-top: 30px; padding-top: 22px; border-top: 1px solid #ddd0bc; }
+  .spec span { display: block; color: #a3917c; font-family: JetBrainsMono; font-size: 7.5px; letter-spacing: 1px; }
+  .spec b { display: block; margin-top: 4px; font-size: 12px; }
+  .brew { margin-top: 24px; padding-top: 19px; border-top: 1px solid #ddd0bc; }
+  .brew-title { color: #a3917c; font-family: JetBrainsMono; font-size: 7.5px; letter-spacing: 1px; }
+  .methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-top: 11px; }
+  .method { padding: 11px 12px; border: 1px solid #dfd1bc; border-radius: 10px; background: #ede1cf; }
+  .method b { display: block; font-size: 10px; }
+  .method span { display: block; margin-top: 4px; color: #7f6e5c; font-family: JetBrainsMono; font-size: 6.8px; line-height: 1.5; }
+  .pairing { margin-top: 18px; color: #7a6856; font-size: 10px; line-height: 1.5; }
+  .pairing b { color: #3c2d21; font-family: JetBrainsMono; font-size: 7.5px; letter-spacing: .9px; }
+  .story { margin-top: 21px; padding: 15px 17px; border-left: 2px solid #b5743f; border-radius: 0 9px 9px 0; background: #ede1cf; color: #5c4a3a; font-family: NotoSerif; font-size: 13px; font-style: italic; line-height: 1.55; }
+  .buy { position: absolute; left: 48px; right: 48px; bottom: 36px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding-top: 20px; border-top: 1px solid #ddd0bc; }
+  .price span { display: block; color: #a3917c; font-family: JetBrainsMono; font-size: 7.5px; letter-spacing: 1px; }
+  .price b { display: block; margin-top: 3px; font-size: 30px; letter-spacing: -1px; }
+  .price small { color: #8a7764; font-size: 10px; font-weight: 400; }
+  .badge {
+    padding: 10px 16px; border-radius: 999px;
+    background: #2f4b3f; color: #f5efe4;
+    font-family: JetBrainsMono; font-size: 8px; font-weight: 700; letter-spacing: .8px;
+  }
+</style>
+</head>
+<body>
+  <div class="visual">
+    <div class="glow"></div>
+    <div class="stripe"></div>
+    <div class="visual-top">
+      <div class="visual-brand"><b>CAFÉ SIERRA</b>ESPECIALIDAD · CHIAPAS</div>
+      <div class="sca"><b>86</b><span>SCA</span></div>
+    </div>
+
+    <div class="bag">
+      <div class="label">
+        <div class="label-top">EDICIÓN LIMITADA</div>
+        <h2>Sierra</h2>
+        <div class="origin">LOTE 07 · CHIAPAS</div>
+        <div class="rule"></div>
+        <div class="notes">Cacao · naranja<br>panela · jazmín</div>
+        <div class="weight">250 G · GRANO ENTERO</div>
+      </div>
+    </div>
+
+    <div class="seal"><b>07</b><span>MICROLOTE</span></div>
+    <div class="visual-foot">ALTURA 1,720 M · BENEFICIO LAVADO</div>
+  </div>
+
+  <div class="detail">
+    <div class="eyebrow">CAFÉ DE ESPECIALIDAD · NUEVA COSECHA</div>
+    <h1>Café Sierra</h1>
+    <div class="sub">Un lote pequeño, luminoso y complejo.</div>
+    <p class="desc">Cultivado por la familia Méndez en las laderas de Chiapas. Una taza limpia, dulce y vibrante, con la acidez justa para acompañar la mañana sin pedir permiso.</p>
+
+    <div class="notes-row">
+      <div class="note">CACAO</div>
+      <div class="note">NARANJA</div>
+      <div class="note">PANELA</div>
+      <div class="note">JAZMÍN</div>
+    </div>
+
+    <div class="specs">
+      <div class="spec"><span>ORIGEN</span><b>Chiapas, México</b></div>
+      <div class="spec"><span>PROCESO</span><b>Lavado</b></div>
+      <div class="spec"><span>VARIEDAD</span><b>Bourbon &amp; Typica</b></div>
+      <div class="spec"><span>TUESTE</span><b>Medio claro</b></div>
+    </div>
+
+    <div class="brew">
+      <div class="brew-title">CÓMO PREPARARLO EN CASA</div>
+      <div class="methods">
+        <div class="method"><b>V60</b><span>15 g · 250 ml<br>92 °C · 2:45 min</span></div>
+        <div class="method"><b>Prensa francesa</b><span>30 g · 500 ml<br>4 min de infusión</span></div>
+        <div class="method"><b>Espresso</b><span>18 g · 36 ml<br>28 s de extracción</span></div>
+      </div>
+      <div class="pairing"><b>MARIDAJE SUGERIDO</b> · Pan dulce, chocolate amargo o una tarde sin prisa.</div>
+      <div class="story">“Tostamos cada lote en volúmenes pequeños para que la taza cuente exactamente de dónde viene.”</div>
+    </div>
+
+    <div class="buy">
+      <div class="price">
+        <span>PRECIO DE LANZAMIENTO</span>
+        <b>$280 <small>MXN / 250 g</small></b>
+      </div>
+      <div class="badge">ENVÍO GRATIS · MX</div>
+    </div>
+  </div>
+</body>
+</html>

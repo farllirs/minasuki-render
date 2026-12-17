@@ -7,6 +7,7 @@ export function element(tag, attrs = {}, children = []) {
 
 export function paintBackground(box, x, y, ctx) {
   const s = box.s;
+  if (String(s['background-clip'] || '').split(',')[0].trim() === 'text') return [];
   const w = box.w, h = box.h;
   if (w <= 0 || h <= 0) return [];
   const radii = parseRadii(s, w, h);

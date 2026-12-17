@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 900px; height: 1200px;
+    padding: 42px 46px;
+    background: #ece3d3;
+    font-family: Inter; color: #1e1a16;
+    overflow: hidden;
+  }
+  .poster { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  .circle {
+    position: absolute; top: -166px; right: -156px;
+    width: 520px; height: 520px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, #f4a17e, #e85d3f 58%, #c8452d);
+  }
+  .ring {
+    position: absolute; top: -82px; right: -72px;
+    width: 366px; height: 366px; border-radius: 50%;
+    border: 16px solid rgba(255,244,226,.42);
+  }
+  .grid-dot {
+    position: absolute; top: 250px; right: 52px;
+    width: 8px; height: 8px; border-radius: 50%; background: #1e1a16;
+  }
+  .top { position: relative; display: flex; justify-content: space-between; align-items: center; }
+  .brand { font-size: 12px; font-weight: 700; letter-spacing: 4px; }
+  .top-meta { color: #6e6558; font-family: JetBrainsMono; font-size: 8.5px; letter-spacing: 1px; }
+  .kicker { position: relative; margin-top: 104px; color: #8a4a34; font-family: JetBrainsMono; font-size: 10px; font-weight: 700; letter-spacing: 3px; }
+  h1 {
+    position: relative; margin: 15px 0 0;
+    font-size: 126px; font-weight: 700; line-height: .82; letter-spacing: -7px;
+  }
+  h1 span { display: block; }
+  h1 em { color: #c8452d; font-family: NotoSerif; font-style: italic; letter-spacing: -4px; }
+  .lead { position: relative; display: flex; gap: 46px; margin-top: 38px; }
+  .lead p { width: 390px; margin: 0; color: #5f574b; font-size: 13px; line-height: 1.7; }
+  .facts { border-left: 2px solid #c8452d; padding-left: 17px; }
+  .fact { margin-bottom: 12px; }
+  .fact b { display: block; font-family: JetBrainsMono; font-size: 12px; }
+  .fact span { display: block; margin-top: 2px; color: #8b8272; font-size: 8px; letter-spacing: 1px; }
+  .band {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 27px 30px 25px;
+    background: #1e1a16; color: #f2e9d9;
+  }
+  .band-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 26px; }
+  .speakers-label { color: #9c907d; font-family: JetBrainsMono; font-size: 8px; letter-spacing: 1.6px; }
+  .speakers { display: flex; gap: 26px; margin-top: 9px; }
+  .speaker b { display: block; font-family: NotoSerif; font-size: 14px; }
+  .speaker span { display: block; margin-top: 2px; color: #9c907d; font-size: 8px; letter-spacing: .7px; }
+  .ticket {
+    flex: 0 0 158px; padding: 13px 15px;
+    border: 1px solid rgba(255,255,255,.18); border-radius: 9px;
+    background: rgba(255,255,255,.05);
+  }
+  .ticket b { display: block; color: #f2a07b; font-family: JetBrainsMono; font-size: 13px; }
+  .ticket span { display: block; margin-top: 4px; color: #b9ad9b; font-size: 8px; line-height: 1.5; letter-spacing: .4px; }
+  .band-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 22px; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.12);
+    color: #b9ad9b; font-family: JetBrainsMono; font-size: 8px; letter-spacing: .7px;
+  }
+  .band-bottom b { color: #f2e9d9; font-weight: 400; }
+  .vertical {
+    position: absolute; right: 11px; bottom: 260px;
+    transform: rotate(-90deg); transform-origin: right bottom;
+    color: #8a8273; font-family: JetBrainsMono; font-size: 7.5px; letter-spacing: 2px;
+  }
+  .agenda { position: relative; margin-top: 40px; border-top: 1px solid #c9beac; }
+  .agenda-row { display: flex; align-items: center; gap: 20px; padding: 19px 0; border-bottom: 1px solid #d6ccba; }
+  .agenda-day { width: 54px; color: #c8452d; font-family: JetBrainsMono; font-size: 9px; font-weight: 700; letter-spacing: .8px; }
+  .agenda-theme { width: 224px; font-family: NotoSerif; font-size: 21px; letter-spacing: -.2px; }
+  .agenda-text { flex: 1; color: #6e6558; font-size: 10px; line-height: 1.5; }
+  .agenda-tag { padding: 6px 10px; border: 1px solid #cabfab; border-radius: 999px; color: #7c7364; font-family: JetBrainsMono; font-size: 7px; letter-spacing: .6px; white-space: nowrap; }
+  .manifesto { position: relative; margin-top: 33px; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
+  .manifesto p { margin: 0; font-family: NotoSerif; font-size: 27px; line-height: 1.22; letter-spacing: -.5px; }
+  .manifesto p em { color: #c8452d; font-style: italic; }
+  .manifesto span { flex: 0 0 150px; color: #7e7566; font-family: JetBrainsMono; font-size: 7.5px; line-height: 1.7; letter-spacing: .7px; text-align: right; }
+</style>
+</head>
+<body>
+  <div class="poster">
+    <div class="circle"></div>
+    <div class="ring"></div>
+    <div class="grid-dot"></div>
+
+    <div class="top">
+      <div class="brand">FORO NORTE</div>
+      <div class="top-meta">DISEÑO · ARQUITECTURA · CIUDAD</div>
+    </div>
+
+    <div class="kicker">SEGUNDA EDICIÓN · 2026</div>
+    <h1><span>Diseño</span><span><em>ciudad</em></span><span>futuro.</span></h1>
+
+    <div class="lead">
+      <p>Tres días para pensar la ciudad que viene: vivienda colectiva, materiales locales, espacio público y nuevas formas de habitar. Conversaciones, talleres y recorridos con quienes están construyendo el siguiente capítulo.</p>
+      <div class="facts">
+        <div class="fact"><b>24—26 OCT</b><span>2026</span></div>
+        <div class="fact"><b>CENTRO ALAMEDA</b><span>CIUDAD DE MÉXICO</span></div>
+        <div class="fact"><b>18 PONENTES</b><span>6 TALLERES</span></div>
+      </div>
+    </div>
+
+    <div class="agenda">
+      <div class="agenda-row">
+        <div class="agenda-day">DÍA 01</div>
+        <div class="agenda-theme">Vivienda colectiva</div>
+        <div class="agenda-text">Densidad, patio, usos mixtos y nuevas formas de compartir la ciudad.</div>
+        <div class="agenda-tag">CONFERENCIA + TALLER</div>
+      </div>
+      <div class="agenda-row">
+        <div class="agenda-day">DÍA 02</div>
+        <div class="agenda-theme">Espacio público</div>
+        <div class="agenda-text">Calles, sombra, agua y recorridos para una vida urbana más humana.</div>
+        <div class="agenda-tag">MESA REDONDA + RECORRIDO</div>
+      </div>
+      <div class="agenda-row">
+        <div class="agenda-day">DÍA 03</div>
+        <div class="agenda-theme">Materiales locales</div>
+        <div class="agenda-text">Tierra, madera, piedra y oficios que construyen con menor huella.</div>
+        <div class="agenda-tag">TALLER + CIERRE</div>
+      </div>
+    </div>
+
+    <div class="manifesto">
+      <p>La ciudad no se diseña desde arriba.<br>Se camina, se escucha y se <em>construye</em>.</p>
+      <span>PROGRAMA COMPLETO<br>Y REGISTRO EN LINEA</span>
+    </div>
+
+    <div class="band">
+      <div class="band-top">
+        <div>
+          <div class="speakers-label">CONVERSACIONES CON</div>
+          <div class="speakers">
+            <div class="speaker"><b>Lucía Ferrer</b><span>ARQUITECTURA</span></div>
+            <div class="speaker"><b>Mateo Ríos</b><span>URBANISMO</span></div>
+            <div class="speaker"><b>Inés Duarte</b><span>MATERIALES</span></div>
+          </div>
+        </div>
+        <div class="ticket">
+          <b>ACCESO GENERAL</b>
+          <span>3 días · talleres incluidos<br>Registro anticipado $1,450 MXN</span>
+        </div>
+      </div>
+      <div class="band-bottom">
+        <span>PROGRAMA COMPLETO Y REGISTRO EN <b>FORONORTE.MX</b></span>
+        <span>#FORONORTE2026</span>
+      </div>
+    </div>
+
+    <div class="vertical">UN ENCUENTRO PARA MIRAR LA CIUDAD DE OTRA FORMA</div>
+  </div>
+</body>
+</html>

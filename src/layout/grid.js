@@ -116,12 +116,11 @@ export function layoutGrid(box, availWidth, ctx) {
 
   const items = (box.children || []).filter(c => c.kind !== 'text');
   const placed = [];
-  let maxC = areas?.cols || 0, maxR = areas?.rows || 0;
+  let maxC = Math.max(areas?.cols || 0, cols.length), maxR = Math.max(areas?.rows || 0, rows.length);
 
   for (const it of items) {
     const st = it.s || {};
-    const abs = st['position'] === 'absolute' || st['position'] === 'fixed';
-    if (abs) continue;
+    if (st['position'] === 'absolute' || st['position'] === 'fixed') continue;
     const area = st['grid-area'];
     let c1 = parseLine(st['grid-column-start'], false, areas, 'col');
     let c2 = parseLine(st['grid-column-end'], true, areas, 'col');
@@ -129,73 +128,86 @@ export function layoutGrid(box, availWidth, ctx) {
     let r2 = parseLine(st['grid-row-end'], true, areas, 'row');
     if (area && area !== 'auto' && areas?.map.has(area)) {
       const a = areas.map.get(area);
-      r1 = { line: a.r1 }; r2 = { line: a.r2 + 1 }; c1 = { line: a.c1 }; c2 = { line: a.c2 + 1 };
+      r1 = { line: a.r1 }; r2 = { line: a.r2 + 1 };
+      c1 = { line: a.c1 }; c2 = { line: a.c2 + 1 };
     }
-    placed.push({ box: it, c1, c2, r1, r2 });
-    if (c1?.line) maxC = Math.max(maxC, c1.line);
-    if (r1?.line) maxR = Math.max(maxR, r1.line);
+    const colSpan = spanFromLines(c1, c2);
+    const rowSpan = spanFromLines(r1, r2);
+    const col = c1?.line ? c1.line - 1 : c2?.line && c1?.span ? c2.line - 1 - colSpan : null;
+    const row = r1?.line ? r1.line - 1 : r2?.line && r1?.span ? r2.line - 1 - rowSpan : null;
+    placed.push({ box: it, c1, c2, r1, r2, col, row, colSpan, rowSpan });
+    if (col != null) maxC = Math.max(maxC, col + colSpan);
+    if (c2?.line) maxC = Math.max(maxC, c2.line - 1);
+    if (row != null) maxR = Math.max(maxR, row + rowSpan);
+    if (r2?.line) maxR = Math.max(maxR, r2.line - 1);
+    maxC = Math.max(maxC, c1?.span || c2?.span || 0);
+    maxR = Math.max(maxR, r1?.span || r2?.span || 0);
   }
 
   if (!cols.length) cols = [{ kind: 'fr', value: 1 }];
-  const nCols = Math.max(cols.length, maxC, 1);
-  const nRows = Math.max(rows.length, maxR, 1);
-  while (cols.length < nCols) cols.push({ kind: 'auto' });
-  while (rows.length < nRows) rows.push({ kind: 'auto' });
+  while (cols.length < maxC) cols.push({ kind: 'auto' });
+  while (rows.length < maxR) rows.push({ kind: 'auto' });
 
-  // explicit placement
   const occupied = new Set();
   const keyOf = (r, c) => `${r},${c}`;
-  for (const it of placed) {
-    if (it.c1?.line && it.r1?.line) {
-      it.col = it.c1.line - 1;
-      it.row = it.r1.line - 1;
-      it.colSpan = it.c2?.line && it.c2.line > it.c1.line ? it.c2.line - it.c1.line : 1;
-      it.rowSpan = it.r2?.line && it.r2.line > it.r1.line ? it.r2.line - it.r1.line : 1;
-      for (let r = it.row; r < it.row + it.rowSpan; r++) for (let c = it.col; c < it.col + it.colSpan; c++) occupied.add(keyOf(r, c));
+  const mark = it => {
+    for (let r = it.row; r < it.row + it.rowSpan; r++) {
+      for (let c = it.col; c < it.col + it.colSpan; c++) occupied.add(keyOf(r, c));
     }
+  };
+  for (const it of placed) {
+    if (it.col != null && it.row != null) mark(it);
   }
 
-  // auto placement (row flow)
+  // Auto placement honours a fixed row or column and creates implicit tracks
+  // when a span cannot fit in the explicit grid.
   let cursorR = 0, cursorC = 0;
   for (const it of placed) {
-    if (it.col != null) continue;
-    it.colSpan = it.c1?.span || (it.c1?.line && it.c2?.line ? it.c2.line - it.c1.line : 1);
-    it.rowSpan = it.r1?.span || (it.r1?.line && it.r2?.line ? it.r2.line - it.r1.line : 1);
-    if (it.c1?.line) it.col = it.c1.line - 1; else it.col = null;
-    if (it.r1?.line) it.row = it.r1.line - 1; else it.row = null;
-    let found = false;
-    if (it.col != null && it.row != null) found = true;
-    if (!found && it.col != null) {
-      // scan rows for free column range
-      for (let r = 0; r < 1000 && !found; r++) {
+    if (it.col != null && it.row != null) continue;
+    if (it.col != null) {
+      while (cols.length < it.col + it.colSpan) cols.push({ kind: 'auto' });
+      maxC = cols.length;
+      for (let r = 0; r < 5000; r++) {
         let free = true;
         for (let c = it.col; c < it.col + it.colSpan; c++) if (occupied.has(keyOf(r, c))) { free = false; break; }
-        if (free) { it.row = r; found = true; }
+        if (free) { it.row = r; break; }
       }
-    }
-    if (!found) {
-      for (let r = cursorR; r < 5000; r++) {
-        const startC = r === cursorR ? cursorC : 0;
-        for (let c = startC; c < nCols; c++) {
+    } else if (it.row != null) {
+      let found = false;
+      for (let c = 0; c < 5000 && !found; c++) {
+        while (cols.length < c + it.colSpan) cols.push({ kind: 'auto' });
+        let free = true;
+        for (let cc = c; cc < c + it.colSpan; cc++) if (occupied.has(keyOf(it.row, cc))) { free = false; break; }
+        if (free) { it.col = c; found = true; }
+      }
+      maxC = cols.length;
+    } else {
+      while (cols.length < it.colSpan) cols.push({ kind: 'auto' });
+      maxC = cols.length;
+      let found = false;
+      for (let r = cursorR; r < 5000 && !found; r++) {
+        const firstC = r === cursorR ? cursorC : 0;
+        for (let c = firstC; c < cols.length; c++) {
           let free = true;
-          for (let rr = r; rr < r + it.rowSpan; rr++) for (let cc = c; cc < c + it.colSpan; cc++) {
-            if (cc >= nCols || occupied.has(keyOf(rr, cc))) { free = false; }
+          for (let rr = r; rr < r + it.rowSpan && free; rr++) {
+            for (let cc = c; cc < c + it.colSpan; cc++) {
+              if (occupied.has(keyOf(rr, cc))) { free = false; break; }
+            }
           }
           if (free) {
             it.row = r; it.col = c; found = true;
             cursorR = r; cursorC = c + it.colSpan;
-            if (cursorC >= nCols) { cursorR++; cursorC = 0; }
+            if (cursorC >= cols.length) { cursorR++; cursorC = 0; }
             break;
           }
         }
-        if (found) break;
       }
     }
     if (it.row == null || it.col == null) { it.row = 0; it.col = 0; }
-    for (let r = it.row; r < it.row + it.rowSpan; r++) for (let c = it.col; c < it.col + it.colSpan; c++) occupied.add(keyOf(r, c));
-    if (it.row + it.rowSpan > nRows) for (let k = nRows; k < it.row + it.rowSpan; k++) { rows.push({ kind: 'auto' }); }
+    mark(it);
     maxR = Math.max(maxR, it.row + it.rowSpan);
   }
+  while (rows.length < maxR) rows.push({ kind: 'auto' });
 
   // measure max-content per item (column sizing)
   const measureMC = it => {
@@ -230,6 +242,22 @@ export function layoutGrid(box, availWidth, ctx) {
       if (t.max.kind !== 'fr') baseUsed += widths[i];
     }
   }
+  // Let spanning content contribute to auto tracks without overriding fixed or fr tracks.
+  for (const it of placed) {
+    if (it.colSpan <= 1 || it.col == null) continue;
+    const current = sumSpan(widths, it.col, it.colSpan, gap);
+    const deficit = (it.mc || 0) - current;
+    if (deficit <= 0) continue;
+    const flexible = [];
+    for (let i = it.col; i < it.col + it.colSpan; i++) {
+      const t = cols[i];
+      if (t && t.kind !== 'px' && t.kind !== 'fr' && !(t.kind === 'minmax' && t.max.kind === 'fr')) flexible.push(i);
+    }
+    if (!flexible.length) continue;
+    const each = deficit / flexible.length;
+    for (const i of flexible) widths[i] += each;
+    baseUsed += deficit;
+  }
   // distribute free space between fr tracks
   if (frTotal > 0) {
     const free = Math.max(0, contentW - gapsTotal - baseUsed);
@@ -252,8 +280,19 @@ export function layoutGrid(box, availWidth, ctx) {
     const m = ctx.layoutSubtree?.(it.box, spanW) || { width: spanW, height: 0 };
     it.w = spanW;
     it.h = m.height;
-    if (it.row != null) rowHeights[it.row] = Math.max(rowHeights[it.row] || 0, m.height);
+    if (it.rowSpan === 1) rowHeights[it.row] = Math.max(rowHeights[it.row] || 0, m.height);
     it.measured = m;
+  }
+  for (const it of placed) {
+    if (it.rowSpan <= 1) continue;
+    const end = Math.min(rowHeights.length, it.row + it.rowSpan);
+    let current = rowGap * Math.max(0, end - it.row - 1);
+    for (let r = it.row; r < end; r++) current += rowHeights[r] || 0;
+    const deficit = (it.h || 0) - current;
+    if (deficit > 0 && end > it.row) {
+      const each = deficit / (end - it.row);
+      for (let r = it.row; r < end; r++) rowHeights[r] += each;
+    }
   }
   for (let r = 0; r < rowHeights.length; r++) {
     if (rows[r]?.kind === 'px') rowHeights[r] = Math.max(rowHeights[r], rows[r].value);
@@ -269,7 +308,7 @@ export function layoutGrid(box, availWidth, ctx) {
   const alignItems = s['align-items'] || 'stretch';
   for (const it of placed) {
     const cellW = sumSpan(widths, it.col, it.colSpan, gap);
-    const cellH = rowHeights[it.row] || 0;
+    const cellH = sumSpan(rowHeights, it.row, it.rowSpan, rowGap);
     const st = it.box.s || {};
     const selfJ = st['justify-self'] && st['justify-self'] !== 'auto' ? st['justify-self'] : justify;
     const selfA = st['align-self'] && st['align-self'] !== 'auto' ? st['align-self'] : alignItems;
@@ -284,11 +323,26 @@ export function layoutGrid(box, availWidth, ctx) {
     it.box.gridX = it.x; it.box.gridY = it.y;
     it.box.x = it.x; it.box.y = it.y;
     it.box.w = w; it.box.h = h;
+    if ((w <= 0 || h <= 0) && hasTextContent(it.box)) {
+      ctx.warn?.({ code: 'grid-layout', message: 'Un elemento Grid con texto quedó sin ancho o alto visible; revise las pistas y los spans.' });
+    }
   }
 
   const result = { width: availWidth, height: contentH + padT + padB + borT + borB, contentH };
   cache.set(key, result);
   return result;
+}
+
+function spanFromLines(start, end) {
+  if (start?.span) return Math.max(1, start.span);
+  if (end?.span) return Math.max(1, end.span);
+  if (start?.line && end?.line && end.line > start.line) return end.line - start.line;
+  return 1;
+}
+
+function hasTextContent(box) {
+  if (box?.kind === 'text') return Boolean(box.text?.trim());
+  return (box?.children || []).some(hasTextContent);
 }
 
 function sumSpan(widths, start, span, gap) {

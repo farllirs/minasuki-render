@@ -43,7 +43,7 @@ export function layoutDocument(root, viewport, fm, ctx = {}) {
   assignPositions(root, 0, 0, localCtx);
 
   const outW = outer.getComputedWidth();
-  const outH = autoHeight ? Math.ceil(outer.getComputedHeight()) : height;
+  const outH = autoHeight ? Math.max(1, Math.ceil(outer.getComputedHeight())) : height;
   root.renderWidth = outW;
   root.renderHeight = outH;
   try { outer.freeRecursive(); } catch { /* freed */ }
@@ -75,7 +75,8 @@ function createYoga(box, ctx, trees, availWidth, availHeight) {
   // collapsed margins override (zero is significant after collapsing)
   if (box.collapsedMt != null) node.setMargin(EDGES.top, box.collapsedMt);
   else if (box.mt != null) node.setMargin(EDGES.top, box.mt);
-  if (box.mb != null) node.setMargin(EDGES.bottom, box.mb);
+  if (box.collapsedMb != null) node.setMargin(EDGES.bottom, box.collapsedMb);
+  else if (box.mb != null) node.setMargin(EDGES.bottom, box.mb);
   if (box.collapsedMt != null && box === box.parent) { /* noop */ }
   applyPadding(node, s, ctx);
   applyBorder(node, s, ctx);

@@ -76,6 +76,7 @@ export class FontManager {
     this.resolveCache = new Map();
     this.bundledLoaded = false;
     this.loadedFamilies = new Set();
+    this.missingGlyphs = new Set();
     this.extraFonts = opts.fonts || [];
   }
 
@@ -266,6 +267,14 @@ export class FontManager {
     return lruSet(measureCache, key, w, MEASURE_LIMIT);
   }
 
+  warnMissingGlyph(ch, primary) {
+    const missingKey = `${primary?.key || 'none'}|${ch}`;
+    if (this.missingGlyphs.has(missingKey)) return;
+    this.missingGlyphs.add(missingKey);
+    const cp = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+    this.warnings({ code: 'font-glyph', message: `No hay glifo para U+${cp} en las fuentes disponibles; el carácter puede aparecer como un cuadro vacío (tofu) o quedar en blanco.` });
+  }
+
   /** Shape text into runs using per-character fallback. */
   shape(text, familyList, weight, style, size, letterSpacing = 0) {
     if (!text) return [];
@@ -273,8 +282,12 @@ export class FontManager {
     if (!primary) return [{ text, face: null, width: this.measure(text, null, size), fallback: true }];
     const key = `${primary.key}|${size}|${letterSpacing}|${text}`;
     const hit = lruGet(shapeCache, key);
-    if (hit !== undefined) return hit;
+    if (hit !== undefined) {
+      for (const ch of hit.missingGlyphs || []) this.warnMissingGlyph(ch, primary);
+      return hit;
+    }
     const runs = [];
+    const missingGlyphs = [];
     const fallbackCache = new Map();
     let cur = { face: primary, text: '' };
     const chars = [...text];
@@ -282,7 +295,8 @@ export class FontManager {
       let face = primary;
       let gi = 0;
       try { gi = primary.font.charToGlyphIndex(ch); } catch { gi = 0; }
-      if (gi === 0 && !/\s/.test(ch)) {
+      let hasGlyph = gi !== 0;
+      if (!hasGlyph && !/\s/.test(ch)) {
         for (const famName of FALLBACK_FAMILIES) {
           let fb = fallbackCache.get(famName);
           if (fb === undefined) {
@@ -292,13 +306,18 @@ export class FontManager {
           if (!fb) continue;
           let g = 0;
           try { g = fb.font.charToGlyphIndex(ch); } catch { g = 0; }
-          if (g) { face = fb; break; }
+          if (g) { face = fb; hasGlyph = true; break; }
+        }
+        if (!hasGlyph && !/[\u200B-\u200F\uFE00-\uFE0F]/u.test(ch)) {
+          missingGlyphs.push(ch);
+          this.warnMissingGlyph(ch, primary);
         }
       }
       if (face !== cur.face && cur.text) { runs.push(closeRun(cur, size, letterSpacing, this)); cur = { face, text: '' }; }
       cur.text += ch;
     }
     if (cur.text) runs.push(closeRun(cur, size, letterSpacing, this));
+    runs.missingGlyphs = missingGlyphs;
     return lruSet(shapeCache, key, runs, SHAPE_LIMIT);
   }
 

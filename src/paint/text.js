@@ -1,6 +1,6 @@
-import { element } from './background.js';
+import { element, gradientDef } from './background.js';
 import { shadowSpecs, parseFilter } from './effects.js';
-import { parseColor, parseLength } from '../css/values.js';
+import { parseColor, parseLength, splitTopLevel } from '../css/values.js';
 
 export function paintLines(box, contentX, contentY, ctx) {
   const nodes = [];
@@ -16,7 +16,8 @@ export function paintLines(box, contentX, contentY, ctx) {
       if (!frag.ancestors || !frag.ancestors.length) continue;
       for (const anc of frag.ancestors) {
         const st = anc.s || {};
-        const bg = parseColor(st['background-color']);
+        const clipText = String(st['background-clip'] || '').split(',')[0].trim() === 'text';
+        const bg = clipText ? null : parseColor(st['background-color']);
         const hasBg = bg && bg !== 'rgba(0,0,0,0)';
         const bw = parseFloat(st['border-top-width']) || 0;
         if (!hasBg && !bw) continue;
@@ -47,6 +48,17 @@ export function paintLines(box, contentX, contentY, ctx) {
 function paintFrag(frag, contentX, baselineY, fm, ctx, blockStyle) {
   const s = frag.style || blockStyle;
   const color = parseColor(s['color']) || 'rgba(0,0,0,1)';
+  const clipText = String(s['background-clip'] || '').split(',')[0].trim() === 'text';
+  const bgImage = splitTopLevel(s['background-image'] || '', ',')[0] || '';
+  const textGradient = clipText && /gradient\(/i.test(bgImage)
+    ? gradientDef(bgImage, ctx, frag.w || 1, frag.fs || 16)
+    : null;
+  if (clipText && bgImage !== 'none' && !textGradient) {
+    warnOnce(ctx, 'background-clip:text', { code: 'css-unsupported', message: 'background-clip:text solo pinta gradientes CSS compatibles o background-color.' });
+  }
+  const textFill = clipText
+    ? (textGradient ? textGradient : (parseColor(s['background-color']) || 'rgba(0,0,0,0)'))
+    : color;
   const nodes = [];
   const x0 = contentX + frag.x;
   const fs = frag.fs || parseFloat(s['font-size']) || 16;
@@ -65,7 +77,7 @@ function paintFrag(frag, contentX, baselineY, fm, ctx, blockStyle) {
     }
   }
 
-  nodes.push(buildTextRuns(frag, x0, baselineY, face, fs, color, synthBold, false, synthItalic, null, ctx));
+  nodes.push(buildTextRuns(frag, x0, baselineY, face, fs, textFill, synthBold, false, synthItalic, null, ctx));
 
   // text decoration
   const deco = s['text-decoration-line'];
@@ -121,6 +133,13 @@ function buildTextRuns(frag, x, baselineY, face, fs, fill, synthBold, strokeOnly
   if (filter) gAttrs.filter = filter;
   if (timerAttr(ctx)) gAttrs['data-anim'] = '';
   return element('g', gAttrs, children);
+}
+
+function warnOnce(ctx, key, warning) {
+  const seen = ctx.__paintWarnings || (ctx.__paintWarnings = new Set());
+  if (seen.has(key)) return;
+  seen.add(key);
+  ctx.warnings?.(warning);
 }
 
 function timerAttr() { return false; }

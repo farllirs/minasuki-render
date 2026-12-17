@@ -207,6 +207,9 @@ export function computeStyles(doc, sheets, ctx = {}) {
   const warnings = ctx.warnings || (() => {});
   const rootStyle = { ...DEFAULT_STYLE };
   rootStyle['font-size'] = '16px';
+  for (const [name, value] of Object.entries(ctx.vars || {})) {
+    if (/^--[\w-]+$/.test(name) && value != null) rootStyle[name] = String(value);
+  }
   const rootFontSize = 16;
   const vw = ctx.width ?? 800, vh = ctx.height ?? 600;
 
@@ -306,7 +309,7 @@ export function computeStyles(doc, sheets, ctx = {}) {
         const contentDecl = sortDecls([...pdecls]).reverse().find(d => d.prop === 'content');
         if (!contentDecl) continue;
         const content = resolveVars(contentDecl.value, ps);
-        if (!content || /^(none|normal)$/i.test(content.trim())) continue;
+        if (content == null || /^(none|normal)$/i.test(content.trim())) continue;
         ps['display'] = 'inline';
         const arr = sortDecls(pdecls.filter(d => d.prop !== 'content'));
         applyDecls(ps, arr.map(d => ({ ...d, value: resolveVars(d.value, ps) })), { fontSize: parseFloat(ps['font-size']) || rootFontSize, rootFontSize, vw, vh });

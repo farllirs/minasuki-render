@@ -77,3 +77,29 @@ test('márgenes laterales automáticos centran un bloque', async () => {
   const a = boxById(root, 'a');
   assert.ok(near(a.x, 150, 1), `x=${a.x}`);
 });
+
+
+test('grid crea pistas implícitas para spans y mantiene altura de filas combinadas', async () => {
+  const { root } = await layoutOf(page(
+    '<div id="g"><div id="wide">contenido que ocupa dos columnas y dos filas</div><div id="tail">siguiente</div></div>',
+    '#g{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,40px);gap:8px;width:300px}' +
+    '#wide{grid-column:span 2;grid-row:span 2;min-height:110px}#tail{height:20px}'
+  ));
+  const wide = boxById(root, 'wide');
+  const tail = boxById(root, 'tail');
+  assert.ok(wide.w > 100, `ancho del span=${wide.w}`);
+  assert.ok(wide.h >= 110, `alto del span=${wide.h}`);
+  assert.ok(tail.x > wide.x + wide.w, `el siguiente elemento debe quedar en la tercera columna: x=${tail.x}`);
+});
+
+test('grid amplía pistas explícitas para líneas de fin fuera de la cuadrícula', async () => {
+  const { root } = await layoutOf(page(
+    '<div id="g"><div id="span">texto del elemento expandido</div></div>',
+    '#g{display:grid;grid-template-columns:40px;width:240px}' +
+    '#span{grid-column-start:3;grid-column-end:5;grid-row-start:2;grid-row-end:4;min-height:60px}'
+  ));
+  const span = boxById(root, 'span');
+  assert.ok(span.x >= 40, `x=${span.x}`);
+  assert.ok(span.w > 0, `w=${span.w}`);
+  assert.ok(span.h >= 60, `h=${span.h}`);
+});

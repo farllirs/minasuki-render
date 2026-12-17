@@ -9,17 +9,25 @@ function lib() {
 const pendingFonts = [];
 
 function registerFont(spec) {
-  pendingFonts.push(spec);
-  lib().then(m => m.registerFont(spec)).catch(() => {});
+  const task = lib().then(m => m.registerFont(spec)).then(() => null, error => ({ error }));
+  pendingFonts.push(task);
   return spec;
 }
 
+async function flushFonts() {
+  const results = await Promise.all(pendingFonts.splice(0));
+  const failed = results.find(result => result?.error);
+  if (failed) throw failed.error;
+}
+
 async function render(input, opts = {}) {
+  await flushFonts();
   const m = await lib();
   return m.render(input, opts);
 }
 
 async function renderFrames(input, opts = {}) {
+  await flushFonts();
   const m = await lib();
   return m.renderFrames(input, opts);
 }
@@ -34,6 +42,7 @@ function createRenderer(defaults = {}) {
 }
 
 async function serve(opts = {}) {
+  await flushFonts();
   const m = await lib();
   return m.serve(opts);
 }
@@ -43,5 +52,24 @@ async function search(query, opts = {}) {
   return m.search(query, opts);
 }
 
-module.exports = { render, renderFrames, createRenderer, registerFont, serve, search };
-module.exports.default = module.exports;
+async function renderDocument(input, opts = {}, hooks = {}) {
+  await flushFonts();
+  const m = await lib();
+  return m.renderDocument(input, opts, hooks);
+}
+
+function createRenderPool(...args) {
+  return lib().then(m => m.createRenderPool(...args));
+}
+
+function defaultPoolSize() {
+  const os = require('node:os');
+  let cores = 0;
+  try { cores = os.availableParallelism?.() || 0; } catch { /* fallback */ }
+  if (!cores) cores = os.cpus().length || 1;
+  return Math.max(1, cores - 1);
+}
+
+const api = { render, renderFrames, createRenderer, registerFont, serve, search, renderDocument, createRenderPool, defaultPoolSize };
+module.exports = api;
+module.exports.default = api;

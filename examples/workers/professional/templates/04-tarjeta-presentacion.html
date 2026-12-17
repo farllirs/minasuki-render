@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1050px; height: 600px;
+    background-color: #ded7c9;
+    background-image:
+      linear-gradient(rgba(28,37,33,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(28,37,33,.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    font-family: Inter; color: #1d2b27;
+    overflow: hidden;
+  }
+  .halo {
+    position: absolute; top: -180px; right: -100px;
+    width: 480px; height: 480px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,93,63,.28), rgba(232,93,63,0));
+  }
+  .halo.two { top: auto; right: auto; bottom: -220px; left: -130px; background: radial-gradient(circle, rgba(23,63,53,.22), rgba(23,63,53,0)); }
+  .card {
+    position: absolute; width: 590px; height: 336px;
+    border-radius: 17px; padding: 31px 34px;
+    box-shadow: 0 30px 55px rgba(29,43,39,.26), 0 5px 14px rgba(29,43,39,.12);
+  }
+  .front {
+    left: 52px; top: 64px;
+    transform: rotate(-5deg);
+    background: #173f35; color: #f5eddd;
+    border: 1px solid rgba(255,255,255,.10);
+  }
+  .back {
+    left: 397px; top: 204px;
+    transform: rotate(4deg);
+    background: #fbf6ea; color: #1d2b27;
+    border: 1px solid #d6cdbb;
+  }
+  .brandline { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: #e85d3f; color: #fff7ea;
+    display: flex; align-items: center; justify-content: center;
+    font-family: NotoSerif; font-size: 21px; font-weight: 700;
+  }
+  .studio { font-size: 15px; font-weight: 700; letter-spacing: 3px; }
+  .studio-sub { margin-top: 2px; color: #b9cdc3; font-family: JetBrainsMono; font-size: 7.5px; letter-spacing: 1.5px; }
+  .person { margin-top: 56px; }
+  .name { font-family: NotoSerif; font-size: 34px; letter-spacing: -.4px; }
+  .role { margin-top: 5px; color: #c5d5cc; font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; }
+  .contact { position: absolute; left: 34px; bottom: 28px; color: #b9cdc3; font-family: JetBrainsMono; font-size: 8.5px; line-height: 1.75; letter-spacing: .2px; }
+  .contact b { color: #f5eddd; font-weight: 400; }
+  .front .accent { position: absolute; right: 34px; bottom: 30px; width: 58px; height: 3px; background: #e85d3f; }
+  .watermark {
+    position: absolute; right: 28px; top: -24px;
+    color: #e7ddcc; font-family: NotoSerif; font-size: 212px; font-weight: 700; line-height: 1;
+  }
+  .tagline {
+    position: relative; z-index: 1; margin-top: 76px;
+    font-family: NotoSerif; font-size: 31px; line-height: 1.18; letter-spacing: -.3px;
+  }
+  .tagline em { color: #c3482f; font-style: italic; }
+  .back .rule { width: 74px; height: 2px; margin-top: 22px; background: #173f35; }
+  .back-foot { position: absolute; left: 34px; bottom: 27px; color: #716b5e; font-family: JetBrainsMono; font-size: 8px; letter-spacing: 1px; }
+  .back-code { position: absolute; right: 34px; bottom: 27px; color: #9c9381; font-family: JetBrainsMono; font-size: 7.5px; letter-spacing: .8px; }
+</style>
+</head>
+<body>
+  <div class="halo"></div>
+  <div class="halo two"></div>
+
+  <div class="card front">
+    <div class="brandline">
+      <div class="mark">M</div>
+      <div>
+        <div class="studio">MINASUKI</div>
+        <div class="studio-sub">STUDIO · DISEÑO Y SISTEMAS</div>
+      </div>
+    </div>
+    <div class="person">
+      <div class="name">Valeria Montiel</div>
+      <div class="role">Dirección de operaciones</div>
+    </div>
+    <div class="contact">
+      <b>valeria@minasuki.studio</b><br>
+      +52 55 1842 7706<br>
+      minasuki.studio
+    </div>
+    <div class="accent"></div>
+  </div>
+
+  <div class="card back">
+    <div class="watermark">M</div>
+    <div class="tagline">Sistemas visuales<br>que ordenan <em>ideas</em>.</div>
+    <div class="rule"></div>
+    <div class="back-foot">CIUDAD DE MÉXICO · MÉXICO</div>
+    <div class="back-code">MINASUKI · 2026</div>
+  </div>
+</body>
+</html>

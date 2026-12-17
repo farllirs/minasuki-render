@@ -55,7 +55,7 @@ export function collapseMargins(root, ctx) {
       // parent-first-child top collapse
       if (!borderTop && padTop === 0 && !hasHeight) {
         const first = inFlow[0];
-        if (first.mt > 0) {
+        if (first.mt !== 0) {
           const parentMt = margin(s, 'top');
           box.collapsedMt = collapsePair(parentMt, first.mt);
           first.mt = 0;
@@ -63,7 +63,7 @@ export function collapseMargins(root, ctx) {
       }
       if (!borderBottom && padBottom === 0 && !hasHeight) {
         const last = inFlow[inFlow.length - 1];
-        if (last.mb > 0) {
+        if (last.mb !== 0) {
           const parentMb = margin(s, 'bottom');
           box.collapsedMb = collapsePair(parentMb, last.mb);
           last.mb = 0;
@@ -87,6 +87,7 @@ export function effectiveMargin(box, side) {
   if (side === 'top' && box.collapsedMt != null) return box.collapsedMt;
   if (side === 'bottom' && box.collapsedMb != null) return box.collapsedMb;
   if (side === 'top') return box.mt || 0;
+  if (side === 'bottom' && box.collapsedMb != null) return box.collapsedMb;
   if (side === 'bottom') return box.mb || 0;
   return 0;
 }

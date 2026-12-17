@@ -3,6 +3,7 @@ import { textOf, elementChildren, walk, attr } from '../dom.js';
 import { splitSelectorList, stripPseudoElements, specificity, specificityValue } from './selectors.js';
 import { evalMedia } from './media.js';
 import { splitTopLevel } from './values.js';
+import { expandShorthand } from './shorthands.js';
 
 let orderCounter = 0;
 export function resetOrder() { orderCounter = 0; }
@@ -30,7 +31,10 @@ function keyframeDecls(block) {
     if (node.type !== 'Declaration') return;
     let value;
     try { value = csstree.generate(node.value); } catch { return; }
-    out.push([node.property.toLowerCase(), value.trim()]);
+    const prop = node.property.toLowerCase();
+    const expanded = expandShorthand(prop, value.trim());
+    if (expanded) out.push(...expanded);
+    else out.push([prop, value.trim()]);
   });
   return out;
 }

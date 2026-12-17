@@ -42,6 +42,13 @@ function paintBox(box, ox, oy, ctx) {
     return out;
   }
   if (s['visibility'] === 'hidden' || s['visibility'] === 'collapse') return [];
+  if ([s['backdrop-filter'], s['-webkit-backdrop-filter']].some(v => v && v !== 'none')) {
+    const seen = ctx.__paintWarnings || (ctx.__paintWarnings = new Set());
+    if (!seen.has('backdrop-filter')) {
+      seen.add('backdrop-filter');
+      ctx.warnings?.({ code: 'css-unsupported', message: 'backdrop-filter no está implementado; se pintará el fondo sin desenfoque.' });
+    }
+  }
 
   const x = ox + (box.x || 0);
   const y = oy + (box.y || 0);

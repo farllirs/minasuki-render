@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    width: 1200px; height: 900px;
+    padding: 38px 42px;
+    font-family: Inter; color: #e8eef8;
+    background: #0b1220;
+  }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; }
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .logo {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: linear-gradient(135deg, #60a5fa, #34d399);
+    color: #07111f; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 17px;
+  }
+  .brand-name { font-size: 15px; font-weight: 700; letter-spacing: 1.8px; }
+  .brand-sub { margin-top: 3px; color: #7c8da8; font-family: JetBrainsMono; font-size: 8.5px; letter-spacing: .8px; }
+  .head-meta { text-align: right; }
+  .quarter { display: inline-block; padding: 6px 10px; border-radius: 6px; background: #16243a; color: #8fb8ff; font-family: JetBrainsMono; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+  .head-meta div { margin-top: 9px; color: #71829d; font-family: JetBrainsMono; font-size: 9px; letter-spacing: .5px; }
+  .title-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 31px; }
+  h1 { margin: 0; font-size: 40px; font-weight: 700; letter-spacing: -1.1px; }
+  .sub { margin: 8px 0 0; color: #8b9cb5; font-size: 12.5px; }
+  .legend { display: flex; gap: 16px; color: #8b9cb5; font-family: JetBrainsMono; font-size: 8px; letter-spacing: .4px; }
+  .legend i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 2px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 24px; }
+  .kpi { padding: 17px 18px; border: 1px solid #1d2c44; border-radius: 13px; background: #101b2e; }
+  .kpi-label { color: #7f90a9; font-family: JetBrainsMono; font-size: 8.5px; letter-spacing: 1px; }
+  .kpi-value { margin-top: 9px; font-size: 29px; font-weight: 700; letter-spacing: -1px; }
+  .kpi-value small { font-size: 13px; color: #8fa1ba; font-weight: 400; margin-left: 3px; }
+  .kpi-delta { margin-top: 7px; font-family: JetBrainsMono; font-size: 9px; color: #34d399; }
+  .kpi-delta.warn { color: #fbbf24; }
+  .kpi-delta.blue { color: #60a5fa; }
+  .main-grid { display: flex; gap: 16px; margin-top: 16px; }
+  .chart-card { flex: 1.45; padding: 20px 20px 15px; border: 1px solid #1d2c44; border-radius: 15px; background: #101b2e; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .card-head h2 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .3px; }
+  .card-head span { color: #71829d; font-family: JetBrainsMono; font-size: 8px; letter-spacing: .5px; }
+  .chart { height: 184px; margin-top: 18px; padding-top: 6px; border-bottom: 1px solid #263751; display: flex; align-items: flex-end; gap: 17px; }
+  .col { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+  .bar { width: 100%; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #60a5fa, #2c6fb7); }
+  .bar.highlight { background: linear-gradient(180deg, #34d399, #16805d); }
+  .months { display: grid; grid-template-columns: repeat(6, 1fr); gap: 17px; margin-top: 8px; }
+  .months span { display: block; text-align: center; color: #71829d; font-family: JetBrainsMono; font-size: 8px; }
+  .side-card { flex: 1; padding: 20px; border: 1px solid #1d2c44; border-radius: 15px; background: #101b2e; }
+  .channel { margin-top: 17px; }
+  .channel-top { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; }
+  .channel-top b { color: #d9e4f3; }
+  .channel-top span { color: #8fa1ba; font-family: JetBrainsMono; font-size: 8.5px; }
+  .track { height: 5px; margin-top: 7px; border-radius: 999px; background: #1c2b43; overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; background: #60a5fa; }
+  .fill.green { background: #34d399; }
+  .fill.amber { background: #fbbf24; }
+  .fill.violet { background: #a78bfa; }
+  .insight {
+    display: flex; align-items: center; gap: 16px;
+    margin-top: 16px; padding: 15px 18px;
+    border: 1px solid #244b44; border-radius: 13px;
+    background: #0e2622;
+  }
+  .insight-mark { width: 30px; height: 30px; border-radius: 50%; background: #173f37; color: #34d399; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+  .insight b { color: #a7f3d0; font-size: 11.5px; }
+  .insight span { color: #83a99d; font-size: 10.5px; }
+  .insight em { margin-left: auto; color: #6f8f86; font-family: JetBrainsMono; font-size: 8px; font-style: normal; letter-spacing: .4px; }
+  .bottom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+  .mini { padding: 15px 17px; border: 1px solid #1d2c44; border-radius: 13px; background: #101b2e; }
+  .mini-label { color: #7f90a9; font-family: JetBrainsMono; font-size: 8px; letter-spacing: 1px; }
+  .mini b { display: block; margin-top: 8px; font-size: 13px; }
+  .mini p { margin: 5px 0 0; color: #8fa1ba; font-size: 10px; line-height: 1.55; }
+  .mini .accent { display: inline-block; width: 26px; height: 2px; margin-bottom: 6px; background: #34d399; }
+  .mini .accent.blue { background: #60a5fa; }
+  .mini .accent.amber { background: #fbbf24; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <div class="brand-name">NÚCLEO OPERACIONES</div>
+        <div class="brand-sub">INTELIGENCIA COMERCIAL · REPORTE INTERNO</div>
+      </div>
+    </div>
+    <div class="head-meta">
+      <div class="quarter">Q4 · 2026</div>
+      <div>ACTUALIZADO 17 DIC 2026 · 09:40</div>
+    </div>
+  </div>
+
+  <div class="title-row">
+    <div>
+      <h1>Informe ejecutivo</h1>
+      <p class="sub">Crecimiento, retención y eficiencia comercial del trimestre.</p>
+    </div>
+    <div class="legend">
+      <span><i style="background:#60a5fa"></i>Ingresos</span>
+      <span><i style="background:#34d399"></i>Objetivo</span>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-label">MRR</div>
+      <div class="kpi-value">$128.4k</div>
+      <div class="kpi-delta">+18.4% vs Q3</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CLIENTES ACTIVOS</div>
+      <div class="kpi-value">2,840</div>
+      <div class="kpi-delta">+ 312 nuevos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">CHURN MENSUAL</div>
+      <div class="kpi-value">2.1<small>%</small></div>
+      <div class="kpi-delta warn">-0.4 pp vs Q3</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">NPS</div>
+      <div class="kpi-value">64</div>
+      <div class="kpi-delta blue">+7 puntos</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="chart-card">
+      <div class="card-head">
+        <h2>Ingresos recurrentes por mes</h2>
+        <span>MXN · MILES</span>
+      </div>
+      <div class="chart">
+        <div class="col"><div class="bar" style="height:52%"></div></div>
+        <div class="col"><div class="bar" style="height:61%"></div></div>
+        <div class="col"><div class="bar" style="height:58%"></div></div>
+        <div class="col"><div class="bar" style="height:72%"></div></div>
+        <div class="col"><div class="bar" style="height:81%"></div></div>
+        <div class="col"><div class="bar highlight" style="height:94%"></div></div>
+      </div>
+      <div class="months">
+        <span>JUL</span><span>AGO</span><span>SEP</span><span>OCT</span><span>NOV</span><span>DIC</span>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="card-head">
+        <h2>Canales de adquisición</h2>
+        <span>SHARE</span>
+      </div>
+      <div class="channel">
+        <div class="channel-top"><b>Producto liderado</b><span>42%</span></div>
+        <div class="track"><div class="fill" style="width:42%"></div></div>
+      </div>
+      <div class="channel">
+        <div class="channel-top"><b>Referidos</b><span>27%</span></div>
+        <div class="track"><div class="fill green" style="width:27%"></div></div>
+      </div>
+      <div class="channel">
+        <div class="channel-top"><b>Contenido orgánico</b><span>19%</span></div>
+        <div class="track"><div class="fill amber" style="width:19%"></div></div>
+      </div>
+      <div class="channel">
+        <div class="channel-top"><b>Paid media</b><span>12%</span></div>
+        <div class="track"><div class="fill violet" style="width:12%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div class="insight-mark">✓</div>
+    <div>
+      <b>El segmento de equipos pequeños creció 31%</b><br>
+      <span>Representa ya el 46% del MRR; el canal de referidos tiene el mejor costo de adquisición.</span>
+    </div>
+    <em>FUENTE: CRM + FACTURACIÓN</em>
+  </div>
+
+  <div class="bottom-grid">
+    <div class="mini">
+      <span class="accent"></span>
+      <div class="mini-label">EXPANSIÓN DE CUENTAS</div>
+      <b>Net revenue retention 114%</b>
+      <p>Los planes anuales impulsaron 9 de cada 10 renovaciones.</p>
+    </div>
+    <div class="mini">
+      <span class="accent blue"></span>
+      <div class="mini-label">EFICIENCIA COMERCIAL</div>
+      <b>CAC payback en 7.2 meses</b>
+      <p>Mejora de 1.8 meses frente al trimestre anterior.</p>
+    </div>
+    <div class="mini">
+      <span class="accent amber"></span>
+      <div class="mini-label">FOCO PARA Q1 2027</div>
+      <b>Consolidar el segmento de equipos</b>
+      <p>Automatizar onboarding y documentar casos de uso clave.</p>
+    </div>
+  </div>
+</body>
+</html>

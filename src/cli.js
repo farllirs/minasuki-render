@@ -39,7 +39,7 @@ function parseArgs(argv) {
   const takes = new Set(['-o', '--out', '-w', '--width', '-h', '--height', '--scale', '-f', '--format', '-q', '--quality', '--background', '--vars', '--base-dir', '--fps', '--duration', '--time', '--port', '--token', '--gateway-url', '--gateway-token', '--loop']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === '--help') out.help = true;
+    if (a === '--help' || (a === '-h' && (argv[i + 1] === undefined || argv[i + 1].startsWith('-')))) out.help = true;
     else if (a === '--version') out.version = true;
     else if (a === '--allow-network') out.allowNetwork = true;
     else if (a === '--no-js') out.js = false;

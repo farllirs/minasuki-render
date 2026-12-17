@@ -77,7 +77,8 @@ export function encodeGIF(frames, width, height, opts = {}) {
     if (!transparent) data = flattenAlpha(src, [255, 255, 255]);
     const palette = quantize(data, colors, { format: transparent ? 'rgba4444' : 'rgb565' });
     const index = applyPalette(data, palette, transparent ? 'rgba4444' : 'rgb565');
-    const delay = Math.max(2, Math.round(delaysMs[i] / 10));
+    // gifenc espera milisegundos y convierte a centésimas al escribir el GCE.
+    const delay = Math.max(20, Math.round(delaysMs[i]));
     gif.writeFrame(index, width, height, { palette, delay, transparent: transparent && i === 0, repeat: 0, dispose: 1 });
   }
   gif.finish();
@@ -95,7 +96,7 @@ export function encodeGIFAnim(frames, width, height, delaysMs, opts = {}) {
   const palette = quantize(merged, colors, { format: 'rgb565' });
   for (let i = 0; i < frames.length; i++) {
     const index = applyPalette(frames[i], palette, 'rgb565');
-    const delay = Math.max(2, Math.round((delaysMs[i] || 50) / 10));
+    const delay = Math.max(20, Math.round(delaysMs[i] || 50));
     gif.writeFrame(index, width, height, { palette, delay, repeat: 0, dispose: 1 });
   }
   gif.finish();

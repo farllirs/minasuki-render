@@ -237,12 +237,17 @@ function textBox(node, parent, ctx) {
 }
 
 function pseudoBox(el, pseudo, which, parent, ctx) {
-  const b = baseBox(null, 'inline', pseudo.style, ctx);
+  const style = pseudo.style || {};
+  const display = style.display || 'inline';
+  const blockLevel = isBlockDisplay(display);
+  const b = baseBox(null, blockLevel ? 'block' : 'inline', style, ctx);
+  b.blockLevel = blockLevel;
+  b.display = display;
   b.pseudo = which;
   b.el = el;
   b.parent = parent;
-  if (pseudo.content) {
-    const t = baseBox(null, 'text', pseudo.style, ctx);
+  if (pseudo.content !== '') {
+    const t = baseBox(null, 'text', style, ctx);
     t.text = pseudo.content;
     t.parent = b;
     b.children.push(t);

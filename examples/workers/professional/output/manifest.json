@@ -1,0 +1,102 @@
+{
+  "package": "minasuki-render@1.1.0",
+  "source": "GitHub Release v1.1.0",
+  "generatedAt": "2026-12-17T11:47:03.290Z",
+  "items": [
+    {
+      "id": "01-factura",
+      "title": "Factura comercial",
+      "category": "Documento administrativo",
+      "width": 900,
+      "height": 1160,
+      "detail": "Tabla de conceptos, datos fiscales, totales y estado de pago.",
+      "file": "output/01-factura.png",
+      "bytes": 62302,
+      "ms": 9431,
+      "warnings": []
+    },
+    {
+      "id": "02-certificado",
+      "title": "Certificado de finalización",
+      "category": "Educación y reconocimientos",
+      "width": 1200,
+      "height": 850,
+      "detail": "Composición editorial con serif, sello, firmas y marco decorativo.",
+      "file": "output/02-certificado.png",
+      "bytes": 53433,
+      "ms": 2346,
+      "warnings": []
+    },
+    {
+      "id": "03-reporte-ejecutivo",
+      "title": "Reporte ejecutivo",
+      "category": "Business intelligence",
+      "width": 1200,
+      "height": 900,
+      "detail": "KPIs, gráfico de barras, canales y conclusión en una sola vista.",
+      "file": "output/03-reporte-ejecutivo.png",
+      "bytes": 57778,
+      "ms": 595,
+      "warnings": []
+    },
+    {
+      "id": "04-tarjeta-presentacion",
+      "title": "Tarjeta de presentación",
+      "category": "Marca personal",
+      "width": 1050,
+      "height": 600,
+      "detail": "Mockup de dos caras con rotación, sombras y jerarquía tipográfica.",
+      "file": "output/04-tarjeta-presentacion.png",
+      "bytes": 54236,
+      "ms": 5932,
+      "warnings": []
+    },
+    {
+      "id": "05-poster-evento",
+      "title": "Póster de evento",
+      "category": "Marketing y cultura",
+      "width": 900,
+      "height": 1200,
+      "detail": "Tipografía editorial, formas geométricas y programa en formato vertical.",
+      "file": "output/05-poster-evento.png",
+      "bytes": 93772,
+      "ms": 1613,
+      "warnings": []
+    },
+    {
+      "id": "06-ficha-producto",
+      "title": "Ficha de producto",
+      "category": "E-commerce y catálogo",
+      "width": 1100,
+      "height": 800,
+      "detail": "Empaque ilustrado con CSS, notas de cata, especificaciones y precio.",
+      "file": "output/06-ficha-producto.png",
+      "bytes": 67969,
+      "ms": 2489,
+      "warnings": []
+    }
+  ],
+  "formats": [
+    {
+      "file": "output/formatos/01-factura.jpg",
+      "format": "jpeg",
+      "bytes": 422289,
+      "ms": 2347,
+      "warnings": []
+    },
+    {
+      "file": "output/formatos/01-factura.webp",
+      "format": "webp",
+      "bytes": 49982,
+      "ms": 2926,
+      "warnings": []
+    },
+    {
+      "file": "output/formatos/01-factura.svg",
+      "format": "svg",
+      "bytes": 534762,
+      "ms": 304,
+      "warnings": []
+    }
+  ]
+}
