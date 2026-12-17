@@ -17,7 +17,7 @@
 | F4 | Integración en el cliente (`gateway`, `search`, CLI/servidor, tipos y docs) | ✅ Terminada |
 | F5 | Validación final, `npm pack`, prueba real y versión 1.1.0 | ✅ Terminada (5.3 validada con dominio temporal gratuito) |
 | F6 | CLIs de despliegue (Vercel y Cloudflare), soporte Worker y prueba temporal | ✅ Terminada (sin login ni vinculación de dominio) |
-| F7 | Rama web, página de presentación y publicación (Vercel + Cloudflare) | 🔄 En curso |
+| F7 | Rama web, página de presentación y publicación (Vercel + Cloudflare) | 🔄 En curso (7.1–7.2 listas; falta Vercel/Cloudflare) |
 
 Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) · ⬜ pendiente
 
@@ -71,11 +71,11 @@ Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) �
 
 ## Fase 7 — Rama web, página de presentación y publicación (Vercel + Cloudflare)
 
-- [ ] **7.1** Crear la rama `web` separada de `main`: la web vive en `site/`; `main` conserva el cliente profesional y la conexión a la API de la pasarela sin archivos de presentación.
-- [ ] **7.2** Construir la página de presentación estática en `site/` (HTML/CSS/JS sin dependencias, fuentes locales, assets propios, responsive, accesible y SEO/OG) sin tocar el código del cliente.
-- [ ] **7.3** Publicar la web en Vercel desde `site/` (rama `web`) y verificar la URL de producción.
-- [ ] **7.4** Vincular el dominio/subdominio con Cloudflare (CNAME a Vercel, SSL/DNS) y documentar el nombre y los pasos; la API puede publicarse aparte con el mismo dominio base.
-- [ ] **7.5** Validación local de la web (servidor estático, enlaces/assets, HTML), `npm test` 64/64, `npm pack`, documentación (`README.md`, `PROGRESS.md`, `site/README.md`) y barra cerrada.
+- [x] **7.1** Commit de 1.1 en `main` (`68e9346`) y rama `web` (`362588e`) separada: la web vive en `site/`; `main` conserva el cliente profesional y la conexión a la API sin archivos de presentación; `web` subida a `origin` y `main` sincronizada.
+- [x] **7.2** Página de presentación estática en `site/`: `index.html`, `styles.css`, `app.js`, `vercel.json`, `robots.txt`, `README.md`, logo SVG, fuentes locales Inter/JetBrains Mono con licencia OFL y salidas reales (`welcome`, `levelup`, `perfil`); 1,3 MB, sin dependencias npm ni build, responsive/accesible/SEO/OG.
+- [ ] **7.3** Publicar la web en Vercel desde `site/` (rama `web`) y verificar la URL de producción. **Pendiente:** autenticación de Vercel del Señor.
+- [ ] **7.4** Vincular el dominio/subdominio con Cloudflare (CNAME a Vercel, SSL/DNS) y documentar el nombre y los pasos; la API puede publicarse aparte con el mismo dominio base. **Pendiente:** autenticación de Cloudflare y subdominio elegido.
+- [ ] **7.5** Validación local de la web OK (`node --check`, JSON, 8 referencias locales, IDs/ARIA sin duplicados, llaves CSS 230/230, servidor Python 200 en `/`, CSS, JS, assets y robots); `node --test` **64/64**, goldens **12/12**, `npm pack --dry-run` 78 archivos sin incluir `site/`; falta actualizar `README.md`, `PROGRESS.md` y cerrar barra.
 
 ---
 
@@ -91,20 +91,20 @@ Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) �
 ## 🔄 Barra de continuidad
 
 ```text
-Progreso: [████████████] 70% plan 1.1 + F7 · Fase 7/7
-Estado: 🔄 F7 EN CURSO · creando rama `web` y página de presentación en `site/`; Vercel y Cloudflare pendientes de autenticación del Señor
+Progreso: [████████████] 85% plan 1.1 + F7 · Fase 7/7
+Estado: 🔄 F7 EN CURSO · rama `web` y página `site/` listas y validadas; publicar en Vercel y vincular dominio Cloudflare requieren autorización del Señor
 ```
 
 | Campo | Valor |
 |---|---|
 | Fase actual | **F7** (rama `web`, página de presentación y publicación Vercel/Cloudflare) |
-| Estado | 🔄 7.1: creando rama y aislando `site/`; `main` queda como cliente + API de pasarela; 64/64 tests en verde |
-| Archivo en edición | `PLAN-1.1.md` (pestañas, F7 y barra) |
-| Punto exacto en el archivo | Añadida Fase 7 y actualizada barra; siguiente: commit en `main`, rama `web` y `site/index.html` |
-| Próximo archivo a editar | `site/index.html` + `site/styles.css` + `site/app.js` (página de presentación) |
+| Estado | ✅ 7.1–7.2 y validación 7.5 listas · ⏸️ 7.3–7.4 esperan login/token de Vercel y Cloudflare + subdominio |
+| Archivo en edición | `PLAN-1.1.md` (checkboxes y barra) |
+| Punto exacto en el archivo | F7 marcada 85 %; documentación de `PROGRESS.md`/`README.md` pendiente al cerrar despliegue |
+| Próximo archivo a editar | `site/index.html` (URLs absolutas OG al fijar dominio) y `PROGRESS.md` |
 | Última actualización | 2026-12-17 |
-| Terminado | F0–F6 completas; F7 en curso |
-| NO terminado | 7.1–7.5 (página, Vercel y Cloudflare requieren cuenta/dominio del Señor) |
+| Terminado | F0–F6 completas; F7 7.1, 7.2 y validación local de 7.5 |
+| NO terminado | 7.3 Vercel, 7.4 Cloudflare/dominio y cierre de 7.5 (requieren sesión del Señor) |
 
 ### Bitácora de continuidad
 
@@ -132,3 +132,5 @@ Estado: 🔄 F7 EN CURSO · creando rama `web` y página de presentación en `si
 - **2026-12-17** — Corrección del Señor: la idea era solo descargar los clientes globales para probar con dominios gratuitos, **sin iniciar sesión, vincular su cuenta ni su dominio, y sin acoplar los clientes al paquete**. Se revirtieron los scripts npm de `gateway/package.json`, se instaló también `cf@1.1.0` (shebang Termux corregido) además de `vercel` y `wrangler`, y se limpió el intento de login de Vercel: proyecto `gateway` eliminado, `vercel logout`, sin `.vercel` en el proyecto y sin credenciales activas en Vercel/Cloudflare/Wrangler; se borraron `.wrangler` y estados locales temporales.
 - **2026-12-17** — ✔ 6.3/6.4 + 5.3: `wrangler deploy --temporary` funcionó sin login ni cuenta/dominio propios y desplegó `https://minasuki-gateway.easy-wanderer.workers.dev` (cuenta temporal anónima, ~60 min). Verificación real: `/api/health` 200; `/api/search` web 3 resultados (Wikipedia) e imágenes 2 (Wikimedia); `/api/fetch` descargó un JPEG real por la pasarela y bloqueó `127.0.0.1` con 403; el cliente `search()+render()` con `MINASUKI_GATEWAY_URL` produjo PNG 520×160 de 46 260 bytes con 0 avisos. Suite completa **64/64** en verde; docs y `PROGRESS.md` actualizados. **F5 y F6 COMPLETADAS.**
 - **2026-12-17** — Inicio F7 por petición del Señor: rama dedicada a la página de presentación con `gh`, hosting en Vercel y subdominio vía Cloudflare; `main` queda como cliente profesional con la conexión a la API. Editando `PLAN-1.1.md`: añadida Fase 7 y barra en curso. Próximo: commit de 1.1 en `main`, rama `web` y `site/`.
+- **2026-12-17** — ✔ 7.1: commit de todo 1.1 en `main` (`68e9346`), rama `web` creada (`362588e`) y ambas subidas a `origin` con `gh`; `examples/workers/` del Señor queda intacto y sin commitear.
+- **2026-12-17** — ✔ 7.2: página de presentación en `site/` sin dependencias y con fuentes locales; assets reales del motor; JS de copiar/pestañas/menú/reveal; `vercel.json` con cabeceras; `site/README.md` con Vercel y DNS Cloudflare. Validación: `node --check`, JSON, referencias locales, IDs/ARIA, CSS (230/230 llaves) y servidor Python con HTTP 200; `node --test` 64/64, `tests/visual` 12/12 y `npm pack --dry-run` 78 archivos sin `site/`. Pendiente 7.3/7.4: autorización de Vercel/Cloudflare y subdominio del Señor.
