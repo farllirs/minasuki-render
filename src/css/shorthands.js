@@ -14,9 +14,26 @@ function isColorToken(t) {
   return /^#|^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)\(|^(transparent|currentcolor|black|white|red|blue|green|yellow|orange|purple|gray|grey|silver|maroon|navy|teal|olive|lime|aqua|fuchsia|pink|brown|gold|cyan|magenta|violet|indigo|beige|ivory|khaki|coral|salmon|crimson|orchid|plum|tan|tomato|wheat|azure|lavender|mint|navajowhite|peru|sienna|skyblue|steelblue|turquoise|chocolate|firebrick|forestgreen|darkred|darkblue|darkgreen|darkgray|darkgrey|lightgray|lightgrey|lightblue|lightgreen|lightyellow|rebeccapurple)$/i.test(t);
 }
 
+const shorthandCache = new Map();
+const SHORTHAND_CACHE_LIMIT = 4000;
+
 export function expandShorthand(prop, value) {
   const p = prop.toLowerCase();
   const v = String(value).trim();
+  const ckey = `${p}\u0000${v}`;
+  if (shorthandCache.has(ckey)) {
+    const hit = shorthandCache.get(ckey);
+    shorthandCache.delete(ckey);
+    shorthandCache.set(ckey, hit);
+    return hit;
+  }
+  const res = expandShorthandUncached(p, v);
+  if (shorthandCache.size >= SHORTHAND_CACHE_LIMIT) shorthandCache.delete(shorthandCache.keys().next().value);
+  shorthandCache.set(ckey, res);
+  return res;
+}
+
+function expandShorthandUncached(p, v) {
   switch (p) {
     case 'margin':
     case 'padding':

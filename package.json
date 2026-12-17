@@ -1,6 +1,6 @@
 {
   "name": "minasuki-render",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "HTML/CSS to image engine for Node. No Chromium, no native binaries.",
   "type": "module",
   "main": "./src/index.js",
@@ -22,6 +22,7 @@
     "cjs",
     "fonts",
     "types",
+    "gateway",
     "README.md"
   ],
   "engines": {

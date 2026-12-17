@@ -29,9 +29,15 @@ export async function renderAnimatedFrames(result, input, opts = {}) {
   const nodeCounter = { n: 0 };
   let outW = Math.round(baseWidth * scale), outH = Math.round(baseHeight * scale);
 
+  // Si ninguna animación toca propiedades de layout, el árbol de cajas y el
+  // layout se calculan una vez y se reutilizan; solo se repinta cada frame.
+  const needsLayout = anims.some(a => a.hasLayout);
+  let cachedRoot = null;
+  let cachedLayout = null;
+
   for (let i = 0; i < count; i++) {
     const t = i / fps;
-    const { overrides } = applyTime(state, t);
+    const { overrides, relayout } = applyTime(state, t);
     const restore = [];
     for (const [el, map] of overrides) {
       const orig = {};
@@ -42,13 +48,18 @@ export async function renderAnimatedFrames(result, input, opts = {}) {
       restore.push([el, orig]);
     }
     try {
-      const rroot = buildBoxTree(doc, { width: baseWidth });
-      reparentAbsolute(rroot, baseWidth);
-      const ctx = prepareContext(rroot, {
-        width: baseWidth, height: baseHeight, fm, warnings, resolveImage, doc, opts,
-        useTwemoji: !!opts.emoji,
-      });
-      const layout = layoutDocument(rroot, { width: baseWidth, height: baseHeight }, fm, ctx);
+      let rroot = cachedRoot;
+      let layout = cachedLayout;
+      if (!rroot || needsLayout || relayout) {
+        rroot = buildBoxTree(doc, { width: baseWidth });
+        reparentAbsolute(rroot, baseWidth);
+        const ctx = prepareContext(rroot, {
+          width: baseWidth, height: baseHeight, fm, warnings, resolveImage, doc, opts,
+          useTwemoji: !!opts.emoji,
+        });
+        layout = layoutDocument(rroot, { width: baseWidth, height: baseHeight }, fm, ctx);
+        if (!needsLayout && !relayout) { cachedRoot = rroot; cachedLayout = layout; }
+      }
       const paintCtx = createPaintContext({ fm, warnings, resolveImage, width: layout.width, height: layout.height, opts });
       paintCtx.nextNodeId = box => {
         if (box.el) {

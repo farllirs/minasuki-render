@@ -9,6 +9,7 @@ Uso:
   minasuki-render in.html -o out.png [opciones]
   minasuki-render -o out.png < in.html
   minasuki-render serve [--port 3000] [--token X] [--allow-network]
+                        [--gateway-url URL] [--gateway-token TOKEN]
 
 Opciones:
   -o, --out <archivo>     Archivo de salida (si se omite, escribe a stdout)
@@ -21,6 +22,8 @@ Opciones:
       --vars k=v,...
       --base-dir <dir>
       --allow-network
+      --gateway-url <url>  Pasarela propia (gateway/) para red y búsqueda
+      --gateway-token <t>  Token de la pasarela (opcional)
       --no-js
       --fps <n>           FPS de animación (default 10)
       --duration <s>      Duración de animación (default 2)
@@ -33,7 +36,7 @@ Opciones:
 
 function parseArgs(argv) {
   const out = { _: [], vars: {} };
-  const takes = new Set(['-o', '--out', '-w', '--width', '-h', '--height', '--scale', '-f', '--format', '-q', '--quality', '--background', '--vars', '--base-dir', '--fps', '--duration', '--time', '--port', '--token', '--loop']);
+  const takes = new Set(['-o', '--out', '-w', '--width', '-h', '--height', '--scale', '-f', '--format', '-q', '--quality', '--background', '--vars', '--base-dir', '--fps', '--duration', '--time', '--port', '--token', '--gateway-url', '--gateway-token', '--loop']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help') out.help = true;
@@ -84,12 +87,16 @@ async function main() {
     process.stdout.write(pkg.version + '\n');
     return;
   }
+  const gateway = args['gateway-url']
+    ? { url: args['gateway-url'], token: args['gateway-token'] }
+    : undefined;
   if (args._[0] === 'serve') {
     const opts = {
       port: args.port ? Number(args.port) : 3000,
       token: args.token,
       allowNetwork: !!args.allowNetwork,
       baseDir: args['base-dir'] ? resolve(args['base-dir']) : undefined,
+      gateway,
     };
     const srv = await serve(opts);
     process.stdout.write(`minasuki-render escuchando en ${srv.url}\n`);
@@ -106,6 +113,7 @@ async function main() {
     width: args.width ? Number(args.width) : 800,
     format,
     allowNetwork: !!args.allowNetwork,
+    gateway,
     js: args.js === false ? false : true,
     vars: Object.keys(args.vars).length ? args.vars : undefined,
     baseDir: args['base-dir'] ? resolve(args['base-dir']) : (input && input !== '-' ? resolve(input, '..') : process.cwd()),

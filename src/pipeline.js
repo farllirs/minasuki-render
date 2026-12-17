@@ -9,10 +9,20 @@ import { layoutDocument, prepareContext } from './layout/index.js';
 import { createPaintContext, buildScene, sceneToSvg } from './paint/scene.js';
 import { svgToRGBA } from './raster/resvg.js';
 import { imageSize } from 'image-size';
+import { performance } from 'node:perf_hooks';
 
 export const DEFAULT_WIDTH = 800;
 
 export async function renderDocument(input, opts = {}, hooks = {}) {
+  const profile = !!(opts.profile || process.env.MINASUKI_PROFILE);
+  const timings = profile ? {} : null;
+  let lastMark = profile ? performance.now() : 0;
+  const mark = name => {
+    if (!profile) return;
+    const now = performance.now();
+    timings[name] = Math.round((now - lastMark) * 10) / 10;
+    lastMark = now;
+  };
   const warnings = [];
   const warn = w => {
     if (typeof w === 'string') w = { code: 'warning', message: w };
@@ -22,16 +32,31 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
   const html0 = typeof input === 'string' ? input : (input?.html ?? '');
   const html = applyVars(html0, opts.vars);
   const doc = parseHTML(html);
+  mark('parse');
   const width = Math.max(1, Math.round(opts.width || DEFAULT_WIDTH));
   const heightOpt = opts.height === 'auto' || opts.height == null ? 'auto' : Math.max(1, Math.round(opts.height));
 
+  const signal = opts.signal;
+  const deadline = opts.deadline ?? (opts.timeoutMs ? Date.now() + opts.timeoutMs : null);
+  const checkpoint = () => {
+    if (signal?.aborted || (deadline && Date.now() >= deadline)) {
+      const err = new Error('Render cancelado');
+      err.name = 'AbortError';
+      err.code = 'ABORT_ERR';
+      err.deadline = true;
+      throw err;
+    }
+  };
   const net = createNet({
     baseDir: opts.baseDir || process.cwd(),
     allowNetwork: !!opts.allowNetwork,
-    allowInternal: !!opts.internalAllowInternal,
+    allowInternal: !!opts.allowInternal,
+    gateway: opts.gateway,
     warnings: warn,
     timeoutMs: opts.networkTimeoutMs,
+    signal,
   });
+  checkpoint();
 
   // 1. JS sandbox (before cascade)
   if (opts.js !== false) {
@@ -43,13 +68,16 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     }
   }
 
+  checkpoint();
+  mark('js');
   // 2. stylesheets (UA + author)
   const mediaCtx = { width, height: heightOpt === 'auto' ? 600 : heightOpt, colorScheme: opts.media?.colorScheme || 'light' };
-  const uaDoc = parseHTML(`<html><head><style>${UA_CSS}</style></head><body></body></html>`);
-  const uaSheets = await collectSheets(uaDoc, { mediaCtx, warnings: warn, orderOffset: 0 });
+  const uaSheets = await getUaSheets(mediaCtx);
   const authorSheets = await collectSheets(doc, { mediaCtx, fetchFn: net.fetch, warnings: warn, orderOffset: 1000000 });
   const sheets = mergeSheets(uaSheets, authorSheets);
+  mark('css');
 
+  checkpoint();
   // 3. fonts
   const fm = new FontManager({ warnings: warn, fonts: [] });
   await fm.init();
@@ -59,9 +87,12 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
   for (const spec of opts.fonts || []) {
     try { await fm.register({ ...spec, fetchFn: net.fetch }); } catch (e) { warn({ code: 'font', message: e.message }); }
   }
+  mark('fonts');
 
+  checkpoint();
   // 4. cascade
   computeStyles(doc, sheets, { width, height: heightOpt === 'auto' ? 600 : heightOpt, warnings: warn, rootFontSize: 16 });
+  mark('cascade');
 
   // 4b. static render at a given animation time
   if (opts.animate && typeof opts.animate === 'object' && opts.animate.time != null) {
@@ -73,9 +104,12 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     }
   }
 
+  checkpoint();
   // 5. preload images referenced by DOM and computed styles
   const imageCache = new Map();
   await preloadImages(doc, net, warn, imageCache);
+  checkpoint();
+  mark('preload');
 
   const resolveImage = (url) => {
     if (!url) return null;
@@ -94,6 +128,8 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     useTwemoji: !!opts.emoji,
   });
   const layout = layoutDocument(root, { width, height: heightOpt }, fm, ctx);
+  checkpoint();
+  mark('layout');
 
   // 7. paint + serialize
   const paintCtx = createPaintContext({
@@ -111,8 +147,27 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     scene.nodes.unshift({ tag: 'rect', attrs: { x: 0, y: 0, width: layout.width, height: layout.height, fill: opts.background } });
   }
   const svg = sceneToSvg(scene);
+  checkpoint();
+  mark('paint+svg');
 
-  return { svg, width: layout.width, height: layout.height, scene, doc, root, fonts: fm, warnings, net, idMap, sheets, resolveImage, opts };
+  return { svg, width: layout.width, height: layout.height, scene, doc, root, fonts: fm, warnings, net, idMap, sheets, resolveImage, opts, timings };
+}
+
+const uaSheetCache = new Map();
+const UA_SHEET_CACHE_LIMIT = 20;
+
+function getUaSheets(mediaCtx) {
+  const key = `${mediaCtx.width}|${mediaCtx.height}|${mediaCtx.colorScheme}`;
+  let pending = uaSheetCache.get(key);
+  if (!pending) {
+    pending = (async () => {
+      const uaDoc = parseHTML(`<html><head><style>${UA_CSS}</style></head><body></body></html>`);
+      return collectSheets(uaDoc, { mediaCtx, warnings: () => {}, orderOffset: 0 });
+    })();
+    uaSheetCache.set(key, pending);
+    if (uaSheetCache.size > UA_SHEET_CACHE_LIMIT) uaSheetCache.delete(uaSheetCache.keys().next().value);
+  }
+  return pending;
 }
 
 function applyVars(html, vars) {

@@ -183,23 +183,38 @@ export function expandFour(value) {
   return ['0', '0', '0', '0'];
 }
 
+const colorCache = new Map();
+const COLOR_CACHE_LIMIT = 4000;
+
 export function parseColor(input, currentColor = 'rgba(0,0,0,1)') {
   if (input == null) return null;
-  const s = String(input).trim().toLowerCase();
-  if (!s) return null;
-  if (s === 'currentcolor') return currentColor;
-  if (s === 'transparent') return 'rgba(0,0,0,0)';
-  const c = colorString.get(s);
-  if (!c) return null;
-  let r, g, b, a;
-  if (Array.isArray(c.value)) {
-    [r, g, b] = c.value; a = c.value[3] ?? 1;
-    if (c.model === 'hsl') [r, g, b] = hslToRgb(r, g, b);
-    else if (c.model === 'hwb') [r, g, b] = hwbToRgb(r, g, b);
-  } else {
-    r = c.value.r; g = c.value.g; b = c.value.b; a = c.value.alpha ?? c.value.a ?? 1;
+  const s0 = String(input).trim().toLowerCase();
+  if (!s0) return null;
+  if (s0 === 'currentcolor') return currentColor;
+  if (s0 === 'transparent') return 'rgba(0,0,0,0)';
+  const ckey = s0;
+  const hit = colorCache.get(ckey);
+  if (hit !== undefined) {
+    colorCache.delete(ckey);
+    colorCache.set(ckey, hit);
+    return hit;
   }
-  return `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${+Number(a).toFixed(4)})`;
+  const c = colorString.get(s0);
+  let result = null;
+  if (c) {
+    let r, g, b, a;
+    if (Array.isArray(c.value)) {
+      [r, g, b] = c.value; a = c.value[3] ?? 1;
+      if (c.model === 'hsl') [r, g, b] = hslToRgb(r, g, b);
+      else if (c.model === 'hwb') [r, g, b] = hwbToRgb(r, g, b);
+    } else {
+      r = c.value.r; g = c.value.g; b = c.value.b; a = c.value.alpha ?? c.value.a ?? 1;
+    }
+    result = `rgba(${Math.round(r)},${Math.round(g)},${Math.round(b)},${+Number(a).toFixed(4)})`;
+  }
+  if (colorCache.size >= COLOR_CACHE_LIMIT) colorCache.delete(colorCache.keys().next().value);
+  colorCache.set(ckey, result);
+  return result;
 }
 
 function hslToRgb(h, s, l) {

@@ -1,8 +1,48 @@
 # PROGRESS — Minasuki Render
 
-> Estado del motor HTML/CSS → imagen. Última actualización: 2026-12-10.
-> Checklist del plan: **100 % completada**. Listo para publicar.
-> `npm test` 36/36 en verde · 12/12 goldens visuales sin diferencias · paquete instalado y probado en limpio.
+> Estado del motor HTML/CSS → imagen. Última actualización: 2026-12-17 (versión **1.1.0**).
+> Plan 1.1 (`PLAN-1.1.md`): **F0–F6 completas**, incluida la prueba real 5.3 en un dominio temporal gratuito de Cloudflare sin iniciar sesión ni vincular dominio/cuenta propia.
+> `npm test` **64/64** en verde · 12/12 goldens visuales sin diferencias (0.000 %) · `npm pack` + instalación limpia ESM/CJS/CLI/`serve` verificados · CLIs globales `vercel` 69.4.0, `wrangler` 4.175.0 y `cf` 1.1.0 instalados.
+
+## Actualización 1.1 (2026-12-17)
+
+### Seguridad y estabilidad (F1)
+
+- `src/server.js`: `allowNetwork`/`allowInternal` deciden solo por configuración del servidor (el payload no puede activarlos); comparación de token en tiempo constante; validación estricta de `js`, `quality`, `scale`, `vars`, viewport y dimensiones (máx. 16384 px); timeout real con `AbortController` + deadline de pipeline; CORS/OPTIONS y cabeceras `nosniff`/`DENY`/`no-referrer`; `readBody` atiende `aborted`/`close`; 413 sin romper el socket.
+- `src/net.js`: descarga en streaming con límite de bytes, bloqueo SSRF ampliado (IPv4/IPv6/privadas/mapeadas, credenciales, protocolos), revalidación en cada redirección (máx. 3), `data:` con parámetros (`;charset=`), rutas relativas corregidas, MIME real, caché TTL+LRU, propagación de `AbortSignal` y timeout.
+- `src/pipeline.js`: corregido `allowInternal`, checkpoints de cancelación entre etapas y deadline de render.
+
+### Pasarela gratuita `gateway/` (F2, sin claves de terceros)
+
+- Funciones Vercel Node sin dependencias npm: `GET /api/health`, `GET /api/search?q=&type=web|images&num=&source=`, `GET /api/fetch?url=&as=image|font|css|script|html|raw` y `GET /api/image?url=`.
+- Búsqueda web multi-fuente: Wikipedia API, Google News RSS, DuckDuckGo HTML/Lite, Bing HTML y SearXNG opcional (`SEARXNG_URL`). Imágenes: Openverse, Wikimedia Commons y DuckDuckGo Imágenes. Agregación en paralelo con timeout, dedupe y reporte por proveedor; respaldo real probado por sonda (Wikipedia y Google News responden; DDG devolvió reto 202 y Bing varió, de ahí la cadena multifuente).
+- Seguridad: allowlist de tipos, SSRF estricto, streaming limitado (10 MB), redirecciones revalidadas, rate limit por IP, `GATEWAY_TOKEN` opcional con comparación en tiempo constante y caché memoria + CDN (`s-maxage`).
+- Despliegue documentado en `gateway/README.md`: permanente en Vercel o Cloudflare Workers (dominio propio/cuenta) y **prueba temporal gratuita con `cd gateway && wrangler deploy --temporary`** (sin login, sin dominio, cuenta anónima ~60 min).
+- **Cloudflare Workers (F6):** `gateway/cloudflare/worker.js` adapta `Request/Response` Web a los mismos handlers; `lib/ssrf-core.js` + `lib/edge-ssrf.js` validan SSRF en edge; `lib/safe-fetch-core.js` y `lib/fetch-handler-core.js` comparten lógica Node/edge; `wrangler.toml` con `nodejs_compat` y vars. `wrangler deploy --dry-run` (36.7 KiB) y deploy temporal real verificados.
+- **Prueba real 5.3 (dominio temporal gratuito, sin login):** `https://minasuki-gateway.easy-wanderer.workers.dev` respondió `/api/health`, búsqueda web e imágenes, descargó un JPEG real por `/api/fetch` y bloqueó SSRF a `127.0.0.1` con 403; el cliente renderizó una imagen remota vía pasarela a PNG 520×160 (46 260 bytes, 0 avisos). El intento de Vercel temporal pidió login; se eliminó el proyecto `gateway` creado, se cerró sesión y se limpiaron credenciales/estado local; no se vinculó dominio ni cuenta propia.
+
+### Rendimiento (F3)
+
+| Benchmark | Línea base (1.0) | Después (1.1) | Mejora |
+|---|---:|---:|---:|
+| 100 nodos | 2 275 ms | 186–245 ms | ~10× |
+| 1 000 nodos | 4 649 ms | 852–1 305 ms | ~4–5× |
+| 5 000 nodos | 9 799 ms | 3 198–4 447 ms | **2,2–3,1×** |
+| Plantilla welcome | 5 072 ms | 1 285–1 960 ms | ~3–4× |
+| Plantilla perfil | 3 084 ms | 365–532 ms | ~6–8× |
+| Plantilla levelup | 4 543 ms | 929–1 302 ms | ~3,5–5× |
+
+- Perfilado con `--cpu-prof`: `opentype.parse` de 12 TTF en cada render (~40 %), `anonStyle`, PNG con UPNG y `feGaussianBlur` de resvg.
+- Cachés globales LRU: fuentes parseadas (por archivo/hash), `resolve`, medida, shaping, `pathFor`, parser de `style=""`, hoja UA, `parseColor`, `expandShorthand`, hoja de red con TTL. Carga perezosa de fuentes por familia y fallback de glifos.
+- Raster/pintado: PNG nativo con `zlib`, filtros de sombra con región `userSpaceOnUse` ajustada (bbox + 3σ) y sin filtro si blur=0, índice de reglas CSS por tag/id/clase, `anonStyle` cacheado, WASM resvg inicializado una vez, QuickJS perezoso.
+- `renderFrames` reutiliza árbol de cajas y layout cuando ninguna animación toca propiedades de layout.
+- Servidor: `workers`/`MINASUKI_WORKERS` (pool `worker_threads` con calentamiento y reposición de workers atascados por timeout), `cache`/`MINASUKI_CACHE_TTL_MS` (resultados por hash HTML+opciones, TTL/LRU) y keep-alive configurable.
+
+### Integración cliente (F4)
+
+- `gateway: { url, token?, timeoutMs? }` (o env `MINASUKI_GATEWAY_URL` / `MINASUKI_GATEWAY_TOKEN`): todo recurso HTTP(S) (imágenes, CSS, `@import`, `@font-face`, `<script src>`) se reescribe a `${gateway.url}/api/fetch?url=...&as=...`; sin red directa y sin exigir `allowNetwork`.
+- `search(query, { gateway, type, num, source, timeoutMs, signal })` exportado en ESM y CJS; `GET|POST /search` en `serve`, usando solo la pasarela configurada en el servidor (el payload no puede fijarla).
+- CLI `--gateway-url` / `--gateway-token` en render y `serve`; `cjs/index.cjs` exporta `search`; `types/index.d.ts`, README y `examples/gateway.mjs` actualizados; versión `1.1.0` y `gateway/` incluido en el paquete npm.
 
 ## Resumen ejecutivo
 
@@ -38,10 +78,10 @@
 
 ## Pruebas
 
-- Unitarias (`node --test tests/unit/`): **36/36 verdes** (última corrida 2026-12-10).
+- Unitarias (`node --test tests/unit/`): **64/64 verdes** (última corrida 2026-12-17), incluyendo `net.test.js` (9), `server.test.js` (6), `gateway.test.js` (6), `gateway-worker.test.js` (3) y `gateway-client.test.js` (4).
 - Visuales (`node tests/visual.test.js`): **12/12 fixtures, 0.000 % diff** contra goldens.
-- Cobertura: valores CSS, cascada, layout 1–7, easing/interpolación/frames, cabeceras de formato y robustez (HTML roto, CSS inválido, imagen faltante, bucle JS, 5 000 nodos, `vars`).
-- Paquete limpio: PNG ESM, PNG CJS, SVG, `renderFrames`, CLI por stdin, instalación global con lanzador `/bin/sh`, `serve` con auth 401/200 y JSON con dimensiones.
+- Cobertura: valores CSS, cascada, layout 1–7, easing/interpolación/frames, cabeceras de formato, SSRF/redirecciones/tamaño/caché, seguridad y timeout del servidor, pool/caché, parsers y handlers de pasarela, render remoto por pasarela con token, `search()`, `/search`, robustez (HTML roto, CSS inválido, imagen faltante, bucle JS, 5 000 nodos, `vars`).
+- Paquete limpio (1.1.0): PNG ESM, JPEG CJS, SVG, CLI por stdin, `serve` con auth 401/422/200, `search` exportado y `gateway/` incluido en el tarball.
 
 ## Plantillas reales
 
@@ -90,12 +130,12 @@ Fuentes en `examples/templates/`; script `examples/render-templates.mjs`.
 
 ## Limitaciones conocidas
 
-1. **Rendimiento**: 5 000 divs simples tardan ~8–16 s en Termux/Android; la meta del plan era <3 s. Documentado en README.
+1. **Rendimiento**: 5 000 divs simples tardan ~3,2–4,5 s en Termux/Android (antes 8–16 s; ~2,2–3,1× de mejora); 100 nodos ~186–245 ms (<300 ms). Para cargas grandes, usar `serve` con `workers` y `cache`.
 2. **CLI y shebang**: resuelto con `bin/minasuki-render`, un lanzador `/bin/sh` que resuelve el enlace de npm y localiza Node sin depender de `/usr/bin/env` (inexistente en Termux). En Windows se usa el alias `minasuki-render-node`.
 3. **Assets del README**: `assets/` y `examples/` no forman parte del paquete npm (solo del repositorio); `files` incluye `src`, `bin`, `cjs`, `fonts`, `types` y `README.md`.
 4. **CJK/emoji**: las fuentes incluidas son latinas; para CJK hay que registrar una fuente propia.
 5. **CSS no soportado**: transformaciones 3D (`rotateX`, `perspective`), `position: sticky` avanzado, `backdrop-filter`; se ignoran con warning cuando aplica.
-6. **Red**: desactivada por defecto; `allowNetwork` bloquea IPs privadas (anti-SSRF).
+6. **Red**: desactivada por defecto; `allowNetwork` bloquea IPs privadas (anti-SSRF) o `gateway` enruta todo por la pasarela propia. La prueba real 5.3 ya se validó con un dominio temporal gratuito de Cloudflare (`wrangler deploy --temporary`, sin login ni dominio propio); el despliegue permanente en dominio/cuenta del usuario es opcional.
 
 ## Archivos clave
 

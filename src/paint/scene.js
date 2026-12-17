@@ -254,25 +254,37 @@ function expandRadii(r, d) {
   return { tl: [r.tl[0] + d, r.tl[1] + d], tr: [r.tr[0] + d, r.tr[1] + d], br: [r.br[0] + d, r.br[1] + d], bl: [r.bl[0] + d, r.bl[1] + d] };
 }
 
+function shadowFilter(filt, bx, by, bw, bh, sigma) {
+  const margin = Math.ceil(sigma * 3) + 2;
+  return `<filter id="${filt}" x="${+(bx - margin).toFixed(2)}" y="${+(by - margin).toFixed(2)}" width="${+(bw + margin * 2).toFixed(2)}" height="${+(bh + margin * 2).toFixed(2)}" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="${sigma}"/></filter>`;
+}
+
 function shadowNodes(sh, x, y, w, h, radii, ctx) {
   const { x: dx, y: dy, blur, spread, color, inset } = sh;
+  const sigma = Math.max(0, blur / 2);
   if (inset) {
     const id = ctx.idGen('inset');
     ctx.defs.push(`<clipPath id="${id}">${elementToSvg(element('path', { d: roundedRectPath(x, y, w, h, radii) }))}</clipPath>`);
-    const filt = ctx.idGen('blur');
-    ctx.defs.push(`<filter id="${filt}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.max(0, blur / 2)}"/></filter>`);
     const inner = roundedRectPath(x + dx + spread, y + dy + spread, Math.max(0, w - spread * 2), Math.max(0, h - spread * 2), shrinkRadii(radii, spread));
     const outer = roundedRectPath(x - 2, y - 2, w + 4, h + 4, { tl: [0, 0], tr: [0, 0], br: [0, 0], bl: [0, 0] });
+    if (sigma <= 0) {
+      return [element('g', { 'clip-path': `url(#${id})` }, [element('path', { d: inner + outer, 'fill-rule': 'evenodd', fill: color })])];
+    }
+    const filt = ctx.idGen('blur');
+    ctx.defs.push(shadowFilter(filt, x - 2, y - 2, w + 4, h + 4, sigma));
     return [element('g', { filter: `url(#${filt})`, 'clip-path': `url(#${id})` }, [element('path', { d: inner + outer, 'fill-rule': 'evenodd', fill: color })])];
   }
-  const filt = ctx.idGen('blur');
-  ctx.defs.push(`<filter id="${filt}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${Math.max(0, blur / 2)}"/></filter>`);
   const sx = x + dx - spread;
   const sy = y + dy - spread;
   const sw = w + spread * 2;
   const shh = h + spread * 2;
   const outer = roundedRectPath(sx, sy, sw, shh, radii);
   const hole = roundedRectPath(x, y, w, h, radii);
+  if (sigma <= 0) {
+    return [element('path', { d: outer + hole, 'fill-rule': 'evenodd', fill: color })];
+  }
+  const filt = ctx.idGen('blur');
+  ctx.defs.push(shadowFilter(filt, sx, sy, sw, shh, sigma));
   return [element('path', { d: outer + hole, 'fill-rule': 'evenodd', fill: color, filter: `url(#${filt})` })];
 }
 

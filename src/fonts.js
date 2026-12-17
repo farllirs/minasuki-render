@@ -1,9 +1,35 @@
 import opentype from 'opentype.js';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const FONTS_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'fonts');
+
+// Cachés compartidas entre renders (LRU acotada para no crecer sin límite).
+const parsedFaces = new Map();
+const measureCache = new Map();
+const shapeCache = new Map();
+const pathCache = new Map();
+const PARSE_LIMIT = 200;
+const MEASURE_LIMIT = 20000;
+const SHAPE_LIMIT = 8000;
+const PATH_LIMIT = 8000;
+
+function lruGet(map, key) {
+  if (!map.has(key)) return undefined;
+  const v = map.get(key);
+  map.delete(key);
+  map.set(key, v);
+  return v;
+}
+
+function lruSet(map, key, value, limit) {
+  if (map.has(key)) map.delete(key);
+  map.set(key, value);
+  while (map.size > limit) map.delete(map.keys().next().value);
+  return value;
+}
 
 const GENERIC_MAP = [
   [/^(sans-serif|system-ui|-apple-system|segoe ui|roboto|arial|helvetica|verdana|tahoma|trebuchet ms|noto sans|inter)$/i, 'Inter'],
@@ -25,6 +51,13 @@ const BUNDLED = [
   { family: 'JetBrainsMono', weight: 400, style: 'italic', file: 'JetBrainsMono-Italic.ttf' },
   { family: 'JetBrainsMono', weight: 700, style: 'italic', file: 'JetBrainsMono-BoldItalic.ttf' },
 ];
+const BUNDLED_FAMILIES = new Map();
+for (const b of BUNDLED) {
+  const k = b.family.toLowerCase();
+  if (!BUNDLED_FAMILIES.has(k)) BUNDLED_FAMILIES.set(k, []);
+  BUNDLED_FAMILIES.get(k).push(b);
+}
+const FALLBACK_FAMILIES = ['Inter', 'NotoSerif', 'JetBrainsMono'];
 
 function parseFamilyList(value) {
   return String(value || '').split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
@@ -40,37 +73,65 @@ export class FontManager {
     this.warnings = opts.warnings || (() => {});
     this.faces = [];
     this.cache = new Map();
-    this.measureCache = new Map();
-    this.shapeCache = new Map();
+    this.resolveCache = new Map();
     this.bundledLoaded = false;
+    this.loadedFamilies = new Set();
     this.extraFonts = opts.fonts || [];
   }
 
   async init() {
-    this.loadBundled();
+    // Las fuentes empaquetadas se cargan de forma perezosa por familia al
+    // resolverlas (evita parsear 12 TTF en renders que solo usan una).
     for (const spec of this.extraFonts) {
       try { await this.register(spec); } catch (e) { this.warnings({ code: 'font', message: `Fuente no cargada: ${e.message}` }); }
     }
   }
 
-  loadBundled() {
-    if (this.bundledLoaded) return;
-    this.bundledLoaded = true;
-    for (const b of BUNDLED) {
+  ensureFamily(family) {
+    const key = String(family || '').toLowerCase();
+    if (!key || this.loadedFamilies.has(key)) return;
+    this.loadedFamilies.add(key);
+    const list = BUNDLED_FAMILIES.get(key);
+    if (!list) return;
+    for (const b of list) {
       try {
+        const bundleKey = `bundled|${b.file}`;
+        const cached = lruGet(parsedFaces, bundleKey);
+        if (cached) {
+          if (!this.faces.some(f => f.key === cached.key)) this.faces.push(cached);
+          continue;
+        }
         const data = readFileSync(path.join(FONTS_DIR, b.file));
-        this.addFace({ family: b.family, weight: b.weight, style: b.style, data, source: b.file });
+        this.addFace({ family: b.family, weight: b.weight, style: b.style, data, source: b.file, bundleKey });
       } catch (e) {
         this.warnings({ code: 'font-bundled', message: `No se pudo cargar ${b.file}: ${e.message}` });
       }
     }
   }
 
-  addFace({ family, weight = 400, style = 'normal', data, source }) {
+  loadBundled() {
+    if (this.bundledLoaded) return;
+    this.bundledLoaded = true;
+    for (const b of BUNDLED) this.ensureFamily(b.family);
+  }
+
+  addFace({ family, weight = 400, style = 'normal', data, source, bundleKey }) {
     let buffer;
     if (data instanceof ArrayBuffer) buffer = data;
     else if (ArrayBuffer.isView(data)) buffer = data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength);
     else buffer = data;
+    const styleNorm = /italic|oblique/i.test(style) ? 'italic' : 'normal';
+    const weightNorm = normalizeWeight(weight);
+    let key = bundleKey;
+    if (!key) {
+      const hash = createHash('sha1').update(Buffer.from(buffer)).digest('hex');
+      key = `${family.toLowerCase()}|${weightNorm}|${styleNorm}|${hash}`;
+    }
+    const cached = lruGet(parsedFaces, key);
+    if (cached) {
+      this.faces.push(cached);
+      return cached;
+    }
     let font;
     try { font = opentype.parse(buffer); } catch (e) {
       this.warnings({ code: 'font-parse', message: `Fuente inválida ${family}: ${e.message}` });
@@ -78,14 +139,15 @@ export class FontManager {
     }
     const face = {
       family,
-      weight: normalizeWeight(weight),
-      style: /italic|oblique/i.test(style) ? 'italic' : 'normal',
+      weight: weightNorm,
+      style: styleNorm,
       font,
       data: buffer,
-      key: `${family}|${weight}|${style}|${this.faces.length}`,
+      key,
       syntheticBold: false,
       syntheticItalic: false,
     };
+    lruSet(parsedFaces, key, face, PARSE_LIMIT);
     this.faces.push(face);
     return face;
   }
@@ -145,14 +207,21 @@ export class FontManager {
   familyFor(familyList) {
     const names = parseFamilyList(familyList);
     for (const name of names) {
-      for (const [re, mapped] of GENERIC_MAP) if (re.test(name)) return mapped;
+      let mappedName = name;
+      for (const [re, mapped] of GENERIC_MAP) if (re.test(name)) { mappedName = mapped; break; }
+      this.ensureFamily(mappedName);
+      if (BUNDLED_FAMILIES.has(mappedName.toLowerCase())) return BUNDLED_FAMILIES.get(mappedName.toLowerCase())[0].family;
       const found = this.faces.find(f => f.family.toLowerCase() === name.toLowerCase());
       if (found) return found.family;
     }
+    this.ensureFamily('Inter');
     return 'Inter';
   }
 
   resolve(familyList, weight = '400', style = 'normal') {
+    const rkey = `${familyList || ''}|${weight}|${style}`;
+    const rcached = lruGet(this.resolveCache, rkey);
+    if (rcached !== undefined) return rcached;
     const names = parseFamilyList(familyList);
     const wantItalic = /italic|oblique/i.test(style);
     const wantWeight = normalizeWeight(weight);
@@ -160,12 +229,14 @@ export class FontManager {
     for (const name of names) {
       let fam = name;
       for (const [re, mapped] of GENERIC_MAP) if (re.test(name)) fam = mapped;
+      this.ensureFamily(fam);
       let faces = this.faces.filter(f => f.family.toLowerCase() === fam.toLowerCase());
       if (!faces.length) continue;
       candidates.push(...faces);
       if (candidates.length) break;
     }
     if (!candidates.length) {
+      this.ensureFamily('Inter');
       candidates.push(...this.faces.filter(f => f.family === 'Inter'));
     }
     if (!candidates.length) return null;
@@ -175,23 +246,24 @@ export class FontManager {
     if (!pool.length) pool = candidates;
     pool = [...pool].sort((a, b) => Math.abs(a.weight - wantWeight) - Math.abs(b.weight - wantWeight));
     const face = pool[0];
-    return {
+    const resolved = {
       ...face,
       syntheticBold: wantWeight >= 600 && face.weight < 600,
       syntheticItalic: wantItalic && face.style !== 'italic',
     };
+    lruSet(this.resolveCache, rkey, resolved, 200);
+    return resolved;
   }
 
   measure(text, face, size, letterSpacing = 0) {
     if (!face) return 0;
     const key = `${face.key}|${size}|${letterSpacing}|${text}`;
-    const cached = this.measureCache.get(key);
-    if (cached != null) return cached;
+    const cached = lruGet(measureCache, key);
+    if (cached !== undefined) return cached;
     let w = 0;
     try { w = face.font.getAdvanceWidth(text, size, { kerning: true }); } catch { w = text.length * size * 0.5; }
     w += (letterSpacing || 0) * Math.max(0, [...text].length - 0);
-    this.measureCache.set(key, w);
-    return w;
+    return lruSet(measureCache, key, w, MEASURE_LIMIT);
   }
 
   /** Shape text into runs using per-character fallback. */
@@ -200,11 +272,10 @@ export class FontManager {
     const primary = this.resolve(familyList, weight, style);
     if (!primary) return [{ text, face: null, width: this.measure(text, null, size), fallback: true }];
     const key = `${primary.key}|${size}|${letterSpacing}|${text}`;
-    const hit = this.shapeCache.get(key);
-    if (hit) return hit;
-    const fallbacks = ['Inter', 'NotoSerif', 'JetBrainsMono']
-      .map(f => this.resolve(f, weight, style)).filter(Boolean);
+    const hit = lruGet(shapeCache, key);
+    if (hit !== undefined) return hit;
     const runs = [];
+    const fallbackCache = new Map();
     let cur = { face: primary, text: '' };
     const chars = [...text];
     for (const ch of chars) {
@@ -212,7 +283,13 @@ export class FontManager {
       let gi = 0;
       try { gi = primary.font.charToGlyphIndex(ch); } catch { gi = 0; }
       if (gi === 0 && !/\s/.test(ch)) {
-        for (const fb of fallbacks) {
+        for (const famName of FALLBACK_FAMILIES) {
+          let fb = fallbackCache.get(famName);
+          if (fb === undefined) {
+            fb = this.resolve(famName, weight, style);
+            fallbackCache.set(famName, fb);
+          }
+          if (!fb) continue;
           let g = 0;
           try { g = fb.font.charToGlyphIndex(ch); } catch { g = 0; }
           if (g) { face = fb; break; }
@@ -222,13 +299,17 @@ export class FontManager {
       cur.text += ch;
     }
     if (cur.text) runs.push(closeRun(cur, size, letterSpacing, this));
-    this.shapeCache.set(key, runs);
-    return runs;
+    return lruSet(shapeCache, key, runs, SHAPE_LIMIT);
   }
 
   pathFor(text, face, size) {
     if (!face || !text) return '';
-    try { return face.font.getPath(text, 0, 0, size).toPathData(2); } catch { return ''; }
+    const key = `${face.key}|${size}|${text}`;
+    const cached = lruGet(pathCache, key);
+    if (cached !== undefined) return cached;
+    let d = '';
+    try { d = face.font.getPath(text, 0, 0, size).toPathData(2); } catch { d = ''; }
+    return lruSet(pathCache, key, d, PATH_LIMIT);
   }
 
   ascent(face, size) {

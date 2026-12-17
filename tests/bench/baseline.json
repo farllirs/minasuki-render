@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-15T21:29:30.923Z",
+  "node": "v26.13.1",
+  "platform": "android",
+  "arch": "arm64",
+  "results": [
+    {
+      "name": "nodes-100",
+      "ms": 2275.3,
+      "bytes": 835
+    },
+    {
+      "name": "nodes-1000",
+      "ms": 4649,
+      "bytes": 5529
+    },
+    {
+      "name": "nodes-5000",
+      "ms": 9798.7,
+      "bytes": 28287
+    },
+    {
+      "name": "template-welcome",
+      "ms": 5071.5,
+      "bytes": 44801
+    },
+    {
+      "name": "template-perfil",
+      "ms": 3083.9,
+      "bytes": 44137
+    },
+    {
+      "name": "template-levelup",
+      "ms": 4542.8,
+      "bytes": 41758
+    }
+  ]
+}

@@ -38,5 +38,10 @@ async function serve(opts = {}) {
   return m.serve(opts);
 }
 
-module.exports = { render, renderFrames, createRenderer, registerFont, serve };
+async function search(query, opts = {}) {
+  const m = await lib();
+  return m.search(query, opts);
+}
+
+module.exports = { render, renderFrames, createRenderer, registerFont, serve, search };
 module.exports.default = module.exports;

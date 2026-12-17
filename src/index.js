@@ -1,6 +1,7 @@
 import { renderDocument } from './pipeline.js';
 import { svgToRGBA } from './raster/resvg.js';
 import { encodePNG, encodeJPEG, encodeWEBP, encodeGIFAnim, encodeAPNG, flattenAlpha } from './raster/encode.js';
+import { search } from './search.js';
 
 const globalFonts = [];
 
@@ -9,8 +10,22 @@ export function registerFont(spec) {
   return spec;
 }
 
+function mergeGateway(a, b) {
+  if (b === undefined) return a;
+  if (b === false) return false;
+  if (a === false) return b;
+  if (a && typeof a === 'object' && b && typeof b === 'object') return { ...a, ...b };
+  return b;
+}
+
 function mergeOpts(a, b) {
-  return { ...a, ...b, media: { ...(a.media || {}), ...(b.media || {}) }, gif: { ...(a.gif || {}), ...(b.gif || {}) }, svg: { ...(a.svg || {}), ...(b.svg || {}) } };
+  return {
+    ...a, ...b,
+    media: { ...(a.media || {}), ...(b.media || {}) },
+    gif: { ...(a.gif || {}), ...(b.gif || {}) },
+    svg: { ...(a.svg || {}), ...(b.svg || {}) },
+    gateway: mergeGateway(a.gateway, b.gateway),
+  };
 }
 
 export function createRenderer(defaults = {}) {
@@ -82,6 +97,8 @@ export async function serve(opts = {}) {
   return serve(opts);
 }
 
+export { search };
 export { renderDocument } from './pipeline.js';
 export { FontManager } from './fonts.js';
-export default { render, renderFrames, createRenderer, registerFont, serve };
+export { createRenderPool, defaultPoolSize } from './worker-pool.js';
+export default { render, renderFrames, createRenderer, registerFont, serve, search };

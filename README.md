@@ -78,10 +78,49 @@ minasuki-render anim.html -o anim.gif --fps 12 --duration 2
 
 # servidor
 minasuki-render serve --port 3000 --token secreto
+
+# red y búsqueda a través de tu pasarela propia
+minasuki-render card.html -o card.png --gateway-url https://mi-pasarela.vercel.app --gateway-token secreto
+minasuki-render serve --port 3000 --gateway-url https://mi-pasarela.vercel.app --gateway-token secreto
 ```
 
 > **Termux:** el comando `minasuki-render` es un lanzador `/bin/sh` que localiza Node aunque Termux no tenga `/usr/bin/env`, así que funciona sin `termux-fix-shebang` ni rutas manuales.
 > **Windows:** usa `minasuki-render-node`, el alias con shebang estándar de Node (npm instala ambos comandos).
+
+## Pasarela propia y búsqueda (v1.1)
+
+La carpeta [`gateway/`](gateway) es una pasarela gratuita para Vercel (y alternativa en Cloudflare Workers con `gateway/wrangler.toml`), sin dependencias npm ni claves de terceros: búsqueda web/imágenes con fuentes públicas sin clave (Wikipedia, Wikimedia Commons, Openverse, Google News RSS, DuckDuckGo/Bing con respaldo) y proxy controlado de recursos (`/api/fetch`, `/api/image`) con allowlist de tipos, límite de tamaño, bloqueo SSRF y rate limit. Los pasos de despliegue en Vercel y Cloudflare están en [`gateway/README.md`](gateway/README.md). Para probar sin cuenta ni dominio propio: `cd gateway && wrangler deploy --temporary`.
+
+Con la pasarela configurada, **todo recurso remoto del HTML** (imágenes, CSS, `@import`, fuentes, `<script src>`) se pide a `${gateway.url}/api/fetch?url=...&as=...` y el motor **no abre conexiones directas a internet**; no hace falta `allowNetwork`.
+
+```js
+import { render, search } from 'minasuki-render';
+
+// Red vía pasarela (token opcional si definió GATEWAY_TOKEN en Vercel)
+const png = await render(htmlConImagenRemota, {
+  width: 900, height: 'auto',
+  gateway: { url: 'https://mi-pasarela.vercel.app', token: 'secreto' },
+});
+
+// Búsqueda web o de imágenes (type: 'web' | 'images', num 1–20, source opcional)
+const web = await search('minasuki render', {
+  gateway: { url: 'https://mi-pasarela.vercel.app', token: 'secreto' },
+  type: 'web', num: 5,
+});
+const imagenes = await search('gato', { gateway: { url: 'https://mi-pasarela.vercel.app' }, type: 'images', num: 8 });
+console.log(web.results, imagenes.results);
+```
+
+También se puede configurar por entorno: `MINASUKI_GATEWAY_URL` y `MINASUKI_GATEWAY_TOKEN` (sin pasar `gateway` en cada llamada), o `gateway: false` para desactivarla explícitamente.
+
+En el servidor, `POST /render` usa la pasarela configurada en `serve({ gateway })` (nunca la del payload) y `GET|POST /search?q=...&type=web|images&num=8` expone la búsqueda:
+
+```bash
+minasuki-render serve --port 3000 --gateway-url https://mi-pasarela.vercel.app --gateway-token secreto
+curl -H 'Authorization: Bearer secreto' 'http://127.0.0.1:3000/search?q=minasuki&type=web&num=5'
+```
+
+Rendimiento y servidor (v1.1): cachés compartidas de fuentes/CSS/colores/shorthands/red, carga perezosa de fuentes por familia, PNG nativo con `zlib`, región de filtros ajustada y `renderFrames` reutiliza layout si la animación no toca propiedades de layout. `serve()` añade pool opcional de `worker_threads` (`workers: true | número`), caché opcional de renders por hash (`cache: true | { ttlMs, maxEntries }`), `/search` y keep-alive configurable. Medición de etapas con `profile: true`.
 
 ## Cómo funciona
 
@@ -152,7 +191,7 @@ const png = await render(html, {
 });
 ```
 
-Cada frame reconstruye el árbol de cajas y el layout, así que animar `width`, `padding` o `transform` no rompe la composición.
+Cada frame reconstruye el árbol de cajas y el layout si la animación toca propiedades de layout; si solo anima color, opacidad o transform, reutiliza el layout y solo repinta.
 
 ## API
 
@@ -171,7 +210,10 @@ Cada frame reconstruye el árbol de cajas y el layout, así que animar `width`, 
 | `vars` | `Record<string, string>` | — | Variables `--nombre` inyectadas |
 | `fonts` | `FontSpec[]` | — | Fuentes locales, en buffer o URL |
 | `baseDir` | `string` | `process.cwd()` | Base para rutas e imágenes |
-| `allowNetwork` | `boolean` | `false` | Permite recursos HTTP(S) |
+| `allowNetwork` | `boolean` | `false` | Permite recursos HTTP(S) directos (bloquea IPs privadas) |
+| `gateway` | `string \| { url, token?, timeoutMs? } \| false` | env `MINASUKI_GATEWAY_URL` | Enruta todo recurso HTTP(S) por tu pasarela `gateway/` sin red directa |
+| `networkTimeoutMs` | `number` | `10000` | Timeout por descarga de recurso |
+| `profile` | `boolean` | `false` | Devuelve tiempos por etapa en `renderDocument` (`MINASUKI_PROFILE=1`) |
 | `js` | `boolean \| object` | `true` | Sandbox QuickJS (`timeoutMs`, `memoryMb`) |
 | `animate` | `boolean \| object` | — | `{ fps, duration, loop, time }` |
 | `gif` | `object` | — | `{ colors, transparent, dither }` |
@@ -213,6 +255,19 @@ import { registerFont } from 'minasuki-render';
 registerFont({ name: 'MiFuente', path: './fonts/MiFuente.ttf', weight: 700 });
 ```
 
+### `search(query, options)`
+
+Búsqueda web (`type: 'web'`) o de imágenes (`type: 'images'`) a través de la pasarela. Devuelve `{ query, type, results, providers, ms, cached? }`; cada resultado web es `{ title, url, snippet, source }` y los de imagen añaden `imageUrl`, `thumbnail`, `landing`, `width`, `height`.
+
+| Opción | Tipo | Default | Descripción |
+|---|---|---|---|
+| `type` | `'web' \| 'images'` | `'web'` | Tipo de búsqueda |
+| `num` | `number` | `8` | Resultados deseados (1–20) |
+| `source` | `string` | — | Filtra una fuente concreta (p. ej. `wikipedia`, `openverse`) |
+| `gateway` | `string \| { url, token? } \| false` | env | Pasarela a usar; nunca usa claves de terceros |
+| `timeoutMs` | `number` | `15000` | Timeout de la petición |
+| `signal` | `AbortSignal` | — | Cancelación |
+
 ## Servidor HTTP
 
 ```bash
@@ -223,7 +278,7 @@ curl -X POST 'http://127.0.0.1:3000/render' \
   -o out.png
 ```
 
-`POST /render` acepta JSON (`{ html, ...opciones }`) o `text/html` con opciones por query. Con `?json=1` devuelve `{ format, width, height, data }` en base64. También existen `GET /health` y `GET /formats`.
+`POST /render` acepta JSON (`{ html, ...opciones }`) o `text/html` con opciones por query. Con `?json=1` devuelve `{ format, width, height, data }` en base64. `GET|POST /search` busca a través de la pasarela configurada en el servidor. También existen `GET /health` y `GET /formats`. Las opciones de red, acceso interno y pasarela las decide solo el servidor, nunca el payload.
 
 ### `serve(options)`
 
@@ -231,8 +286,13 @@ curl -X POST 'http://127.0.0.1:3000/render' \
 |---|---|---|
 | `port` | `3000` | Puerto (`0` elige uno libre) |
 | `host` | `'127.0.0.1'` | Interfaz de escucha |
-| `token` | — | Bearer token obligatorio si se define |
-| `allowNetwork` | `false` | Habilita red y bloquea IPs privadas |
+| `token` | — | Bearer token obligatorio si se define (para `/render` y `/search`) |
+| `allowNetwork` | `false` | Habilita red directa y bloquea IPs privadas |
+| `allowInternal` | `false` | Permite IPs/rutas internas (úsese con cuidado) |
+| `gateway` | — | Pasarela para recursos remotos y `/search` (URL u objeto; env como respaldo) |
+| `workers` | `0` | Pool de `worker_threads`: `true` usa núcleos libres, un número fija tamaño |
+| `cache` | — | Caché de renders: `true` (60 s), número (TTL ms) o `{ ttlMs, maxEntries }` |
+| `cors` | — | Origen permitido o `true` para `*` |
 | `baseDir` | — | Restringe rutas de archivos |
 | `maxBodyBytes` | `2 MB` | Tamaño máximo de payload |
 | `maxPixels` | `4096²` | Límite de viewport × escala |
@@ -240,6 +300,7 @@ curl -X POST 'http://127.0.0.1:3000/render' \
 | `timeoutMs` | `30000` | Tiempo máximo por render |
 | `maxConcurrent` | `2` | Renders simultáneos |
 | `maxQueue` | `32` | Cola de espera |
+| `keepAliveTimeoutMs` | `5000` | Keep-alive HTTP |
 
 ## Ejemplos
 
@@ -253,7 +314,7 @@ node examples/server.mjs     # servidor HTTP
 ## Pruebas
 
 ```bash
-npm test              # 36 pruebas unitarias
+npm test              # 61 pruebas unitarias
 npm run test:visual   # 12 fixtures contra goldens (pixelmatch)
 ```
 
@@ -261,8 +322,8 @@ La suite cubre valores CSS, cascada, layout block/flex/grid/tabla, easing e inte
 
 ## Rendimiento y límites
 
-- En Termux/Android, 5 000 divs simples tardan aproximadamente **8–16 s**. Para cargas grandes, usa el servidor con cola y límites o divide el trabajo en varias imágenes.
-- Los assets remotos están desactivados por defecto; `allowNetwork` habilita HTTP(S) y bloquea IPs privadas para evitar SSRF.
+- En Termux/Android, 5 000 divs simples tardan aproximadamente **4–5 s** tras las cachés de v1.1 (antes 8–16 s; benchmark en `tests/bench/`). Para cargas grandes, usa el servidor con `workers` y caché o divide el trabajo en varias imágenes.
+- Los assets remotos están desactivados por defecto; `allowNetwork` habilita HTTP(S) directos y bloquea IPs privadas para evitar SSRF, o usa `gateway` para enrutar todo por tu pasarela.
 - El sandbox JS está pensado para scripts de presentación, no para aplicaciones completas.
 - Las transformaciones 3D (`rotateX`, `perspective`), `position: sticky` avanzado y `backdrop-filter` no están implementados; se ignoran con warning cuando corresponde.
 

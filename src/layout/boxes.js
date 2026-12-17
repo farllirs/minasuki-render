@@ -169,11 +169,19 @@ function buildFlowChildren(el, parent, ctx, flatten) {
   return out;
 }
 
+const ANON_INHERIT_RE = /^(font|color$|text-|line-height$|letter-spacing$|word-spacing$|white-space$|direction$|visibility$|quotes$|list-style|--|-webkit-text-stroke)/;
+const anonStyleCache = new WeakMap();
+
 function anonStyle(parentStyle = {}) {
-  const out = { display: 'inline' };
-  for (const [k, v] of Object.entries(parentStyle)) {
-    if (/^(font|color$|text-|line-height$|letter-spacing$|word-spacing$|white-space$|direction$|visibility$|quotes$|list-style|--|-webkit-text-stroke)/.test(k)) out[k] = v;
+  if (parentStyle && typeof parentStyle === 'object') {
+    const hit = anonStyleCache.get(parentStyle);
+    if (hit) return hit;
   }
+  const out = { display: 'inline' };
+  for (const k in parentStyle) {
+    if (ANON_INHERIT_RE.test(k)) out[k] = parentStyle[k];
+  }
+  if (parentStyle && typeof parentStyle === 'object') anonStyleCache.set(parentStyle, out);
   return out;
 }
 

@@ -59,16 +59,50 @@ export const DEFAULT_STYLE = {
   'object-fit': 'fill', 'object-position': '50% 50%', 'aspect-ratio': 'auto',
 };
 
+const inlineStyleCache = new Map();
+
 function parseDeclsFromStyleAttr(text) {
+  if (!text) return [];
+  const cached = inlineStyleCache.get(text);
+  if (cached) {
+    inlineStyleCache.delete(text);
+    inlineStyleCache.set(text, cached);
+    return cached;
+  }
   const out = [];
-  if (!text) return out;
-  try {
-    const ast = csstree.parse(text, { context: 'declarationList', onParseError: () => {} });
-    for (const node of ast.children) {
-      if (node.type !== 'Declaration') continue;
-      out.push({ prop: node.property.toLowerCase(), value: csstree.generate(node.value).trim(), important: !!node.important });
+  // Parser rápido de declaraciones: respeta comillas y paréntesis (data:, var(), calc()).
+  const src = String(text);
+  let start = 0, depth = 0, quote = null;
+  const push = seg => {
+    const s = seg.trim();
+    if (!s) return;
+    const colon = s.indexOf(':');
+    if (colon <= 0) return;
+    const prop = s.slice(0, colon).trim().toLowerCase();
+    if (!/^--[\w-]+$/.test(prop) && !/^-?[a-z][\w-]*$/.test(prop)) return;
+    let value = s.slice(colon + 1).trim();
+    let important = false;
+    if (/!\s*important\s*$/i.test(value)) {
+      important = true;
+      value = value.replace(/!\s*important\s*$/i, '').trim();
     }
-  } catch { /* ignore malformed inline style */ }
+    if (value) out.push({ prop, value, important });
+  };
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === '(') { depth++; continue; }
+    if (ch === ')') { if (depth > 0) depth--; continue; }
+    if (ch === ';' && depth === 0) { push(src.slice(start, i)); start = i + 1; }
+  }
+  push(src.slice(start));
+  if (inlineStyleCache.size >= 4000) inlineStyleCache.delete(inlineStyleCache.keys().next().value);
+  inlineStyleCache.set(text, out);
   return out;
 }
 
@@ -177,18 +211,23 @@ export function computeStyles(doc, sheets, ctx = {}) {
   const vw = ctx.width ?? 800, vh = ctx.height ?? 600;
 
   const sheetRules = sheets.rules || [];
-  const inlineSheets = [];
+  const ruleIndex = buildRuleIndex(sheetRules);
 
-  // index rules by simple tag/id/class hints for speed
   function matchingRulesFor(el) {
     const out = [];
-    for (const r of sheetRules) {
-      if (!selectorCouldMatch(el, r.selector)) continue;
-      try {
-        // lazy compile via selectors module
-        out.push(r);
-      } catch { /* ignore */ }
+    if (ruleIndex.always.length) out.push(...ruleIndex.always);
+    const id = attr(el, 'id');
+    if (id) { const b = ruleIndex.byId.get(id); if (b) out.push(...b); }
+    const cls = attr(el, 'class');
+    if (cls) {
+      for (const c of cls.split(/\s+/)) {
+        if (!c) continue;
+        const b = ruleIndex.byClass.get(c);
+        if (b) out.push(...b);
+      }
     }
+    const tag = el.name && el.name.toLowerCase();
+    if (tag) { const b = ruleIndex.byTag.get(tag); if (b) out.push(...b); }
     return out;
   }
 
@@ -217,7 +256,7 @@ export function computeStyles(doc, sheets, ctx = {}) {
     for (const p of INHERITED) style[`__inh:${p}`] = style[p];
 
     const decls = [];
-    for (const r of sheetRules) {
+    for (const r of matchingRulesFor(el)) {
       if (!ruleMatches(el, r.selector)) continue;
       if (r.pseudo) {
         if (!el.__pseudoDecls) el.__pseudoDecls = {};
@@ -294,7 +333,44 @@ export function computeStyles(doc, sheets, ctx = {}) {
 
 function specificityValueOf(sp) { return sp[0] * 10000 + sp[1] * 100 + sp[2]; }
 
-function selectorCouldMatch() { return true; }
+function rightmostCompound(sel) {
+  const s = String(sel);
+  let start = 0, depth = 0, quote = null, lastWasComb = true;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quote) { if (ch === '\\') i++; else if (ch === quote) quote = null; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; lastWasComb = false; continue; }
+    if (ch === '(' || ch === '[') { depth++; lastWasComb = false; continue; }
+    if (ch === ')' || ch === ']') { if (depth > 0) depth--; continue; }
+    if (depth === 0 && (/\s/.test(ch) || ch === '>' || ch === '+' || ch === '~')) {
+      if (!lastWasComb) { start = i + 1; lastWasComb = true; }
+      continue;
+    }
+    lastWasComb = false;
+  }
+  return s.slice(start).trim();
+}
+
+function buildRuleIndex(rules) {
+  const index = { always: [], byId: new Map(), byClass: new Map(), byTag: new Map() };
+  const push = (map, key, rule) => {
+    let arr = map.get(key);
+    if (!arr) { arr = []; map.set(key, arr); }
+    arr.push(rule);
+  };
+  for (const r of rules) {
+    let seg = rightmostCompound(r.selector || '');
+    seg = seg.replace(/::?[a-zA-Z-]+(\([^)]*\))?/g, '').replace(/\[[^\]]*\]/g, '');
+    const idM = /#([\w-]+)/.exec(seg);
+    if (idM) { push(index.byId, idM[1], r); continue; }
+    const clsM = /\.([\w-]+)/.exec(seg);
+    if (clsM) { push(index.byClass, clsM[1], r); continue; }
+    const tagM = /^([a-zA-Z][\w-]*)/.exec(seg.trim());
+    if (tagM) { push(index.byTag, tagM[1].toLowerCase(), r); continue; }
+    index.always.push(r);
+  }
+  return index;
+}
 
 import * as selectorsCache from './selectors.js';
 

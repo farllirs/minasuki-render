@@ -1,0 +1,22 @@
+# Configuración de Cloudflare Workers para Minasuki Gateway.
+# Despliegue: wrangler deploy   (desde gateway/)
+# Secreto opcional: wrangler secret put GATEWAY_TOKEN
+name = "minasuki-gateway"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+SEARCH_LANG = "es"
+SEARCH_TIMEOUT_MS = "4500"
+GATEWAY_FETCH_TIMEOUT_MS = "10000"
+GATEWAY_FETCH_MAX_BYTES = "10485760"
+GATEWAY_FETCH_RATE_LIMIT = "300"
+GATEWAY_SEARCH_RATE_LIMIT = "60"
+GATEWAY_SEARCH_CACHE_MS = "300000"
+
+# Para usar su propio dominio en Cloudflare (DNS de la zona en Cloudflare):
+# routes = [
+#   { pattern = "render-api.su-dominio.com", custom_domain = true }
+# ]

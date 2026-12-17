@@ -1,0 +1,10 @@
+{
+  "name": "minasuki-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pasarela gratuita de búsqueda y recursos para Minasuki Render (Vercel, sin claves de terceros).",
+  "engines": {
+    "node": ">=20"
+  }
+}
