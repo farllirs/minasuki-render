@@ -6,6 +6,10 @@
 
 > **Lee primero:** este archivo, `PROGRESS.md`, `README.md`, `gateway/README.md` y `examples/workers/professional/output/manifest.json`. No rehagas lo que ya está probado; parte de esa evidencia.
 
+> **Naturaleza de esta documentación:** lo que aquí se documenta **no es la documentación exacta del repositorio** ni una copia del README oficial. Es **documentación real de campo**: errores que pasan normalmente, comportamientos en otros dispositivos y entornos, actividades de otros modelos/agentes en entornos seguros y no seguros, límites y soluciones verificadas. La documentación oficial del paquete sigue siendo `README.md`, `gateway/README.md` y `PROGRESS.md`; la evidencia ampliada de campo vive en `~/Minasuki Docs/` (ver `~/Minasuki Docs/README.md`).
+
+> **Rama `web`:** la administra **otro agente**. No hacer checkout, edición, commit ni push a `web`/`site/` desde este relevo. Si hace falta un cambio o push en la web, anotarlo en **`~/Minasuki Docs/pendientes-web.md`** con motivo, evidencia, ruta y prioridad para que el agente web lo aplique.
+
 ---
 
 ## 1. Estado de partida (no romper)
@@ -14,7 +18,7 @@
 - **Distribución:** GitHub Release `v1.1.0` (no se publica en npm; la cuenta npm del Señor está bloqueada por 2FA):
   - Paquete: `https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz` (78 archivos, sin `node_modules`).
   - Fuente + assets: `https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0-source.tar.gz`.
-- **Web:** rama `web` (commit `b8aba72`) con `site/` publicado en Vercel y `https://minasuki.farllirs.com` vía Cloudflare. `main` no tiene `site/` ni archivos de Vercel/entorno; **no mezclar ramas**.
+- **Web:** rama `web` (commit `b8aba72`) con `site/` publicado en Vercel y `https://minasuki.farllirs.com` vía Cloudflare. `main` no tiene `site/` ni archivos de Vercel/entorno; **no mezclar ramas**. La rama `web` está delegada a otro agente: este relevo no la toca; los cambios que necesite la web se anotan en `~/Minasuki Docs/pendientes-web.md`.
 - **Repo limpio:** sin `node_modules/` en raíz; `package-lock.json` sí está versionado. `examples/workers/` es territorio del Señor y está **untracked**: los borradores `render-worker.mjs`, `pool.mjs` y `batch.mjs` no se tocan ni se commitean sin autorización explícita.
 - **Entorno de referencia:** Termux/Android arm64, Node v26.13.1, npm 12.2.2. npm bloquea dependencias `remote` (`EALLOWREMOTE`): para instalar el Release usar `curl` a archivo local + `npm install --no-save ./minasuki-render-1.1.0.tgz` (o `npm install ./archivo.tgz`).
 - **Reglas de publicación:** sin login ni credenciales de terceros, sin publicar en npm, sin acoplar CLIs de despliegue al paquete, sin dejar `node_modules`, `.vercel`, `.wrangler` ni `.env.local` versionados.
@@ -72,6 +76,8 @@ El Señor o el propio agente de documentación irán sumando pruebas reales hech
 
 No descartar reportes “solo de documentación”: muchas veces revelan huecos de contrato (opciones no documentadas, límites confusos, comandos de instalación que fallan en Termux, ejemplos que no corren).
 
+**Evidencia de campo en `~/Minasuki Docs/`:** esta carpeta (fuera del repo) guarda la documentación real de errores, entornos/dispositivos, actividades de otros modelos/agentes en entornos seguros y no seguros, y scripts/resultados de prueba. No es documentación oficial exacta del paquete: es la bitácora de lo que ocurre normalmente en uso real, con su reproducibilidad. Ver `~/Minasuki Docs/README.md`; los pendientes de web van en `~/Minasuki Docs/pendientes-web.md`.
+
 ---
 
 ## 4. Plan de trabajo (fases y checkboxes)
@@ -87,6 +93,7 @@ No descartar reportes “solo de documentación”: muchas veces revelan huecos 
 - [ ] **1.2** Reproducir cada hallazgo en un HTML mínimo; separar **bug del motor**, **plantilla mal hecha**, **limitación conocida** y **hueco de documentación**.
 - [ ] **1.3** Clasificar y priorizar: bloqueantes (render incorrecto/vacío/crash), visuales (layout, recortes, fuentes), rendimiento, DX/documentación. Registrar en una tabla única con ID, ruta de evidencia y responsable/estado.
 - [ ] **1.4** Añadir los casos que falten al banco de pruebas cuando sea posible (HTML mínimo en `tests/fixtures/` o `examples/workers/professional/templates/` según corresponda).
+- [ ] **1.5** Mantener `~/Minasuki Docs/` (errores, entornos, agentes, pruebas) y `~/Minasuki Docs/pendientes-web.md` al día; registrar entorno seguro/no seguro, dispositivo y fuente de cada prueba. Anotar allí, no en la rama `web`, cualquier cambio de web que se detecte.
 
 ### F2 — Correcciones del motor y regresiones
 - [ ] **2.1** Para cada bug confirmado: escribir primero una prueba que falle (unitaria, visual o de formato), localizar la causa raíz en `src/` (layout, pintado, fuentes, red, formatos, servidor/pool) y corregir sin romper el contrato público.
@@ -99,7 +106,7 @@ No descartar reportes “solo de documentación”: muchas veces revelan huecos 
 - [ ] **3.2** Mejorar guía de instalación para entornos como Termux/Android: aclarar `curl` + `npm install ./tgz` por `EALLOWREMOTE`; verificar comandos en copia limpia.
 - [ ] **3.3** Documentar con precisión la API/opciones (`render`, `renderFrames`, `createRenderer`, `search`, `serve`, pool, caché, gateway) y corregir cualquier ejemplo que falle al copiarse tal cual.
 - [ ] **3.4** Decidir con el Señor si la suite profesional sale de `examples/workers/professional/` (untracked) hacia una carpeta versionada de `examples/`; si no hay autorización, dejarla en su sitio y enlazarla solo como evidencia local. **No commitear `examples/workers/` sin permiso.**
-- [ ] **3.5** Mantener `gateway/README.md`, `PROGRESS.md`, `PLAN-1.2.md` y (si toca) la web de la rama `web` sincronizados; recordar que `site/` solo vive en `web`.
+- [ ] **3.5** Mantener `gateway/README.md`, `PROGRESS.md` y `PLAN-1.2.md` sincronizados; recordar que `site/` solo vive en `web` y que **la rama `web` la administra otro agente**: no editarla ni hacer push; anotar propuestas en `~/Minasuki Docs/pendientes-web.md`.
 - [ ] **3.6** Añadir sección de changelog/limitaciones/entornos probados con datos reales (no promesas sin prueba).
 
 ### F4 — Validación integral y empaquetado
@@ -128,6 +135,7 @@ No descartar reportes “solo de documentación”: muchas veces revelan huecos 
 - Priorizar ejecución y no releer todo el proyecto en cada paso; usar el contexto de `PROGRESS.md`, este plan y `output/manifest.json`.
 - Confirmar con el Señor antes de acciones destructivas o de publicar Releases/webs.
 - No tocar `examples/workers/render-worker.mjs`, `pool.mjs` ni `batch.mjs`; `examples/workers/` no se commitea sin autorización expresada.
+- **No administrar la rama `web`:** la gestiona otro agente. Cualquier cambio, corrección o push necesario para `site/` se documenta en `~/Minasuki Docs/pendientes-web.md`.
 - Mantener `PLAN-1.2.md` editado de forma continua (marcar checkboxes y actualizar barra con archivo/punto exacto en edición).
 
 ---
@@ -153,3 +161,4 @@ Estado: relevo entregado · Release v1.1.0 operativo · suite profesional render
 ### Bitácora de continuidad
 
 - **2026-12-17** — Relevo JARVIS → agente de documentación. Se reemplaza `PLAN-1.1.md` por `PLAN-1.2.md`. Evidencia inicial: `examples/workers/professional/` (6 PNG + JPG/WebP/SVG de factura, `manifest.json`, verificación OK, 0 warnings). Próximo paso: F0 en entorno limpio y F1 con las pruebas reales que aporte el Señor y otros agentes.
+- **2026-12-17** — Precisión de alcance: la documentación de campo en `~/Minasuki Docs/` es registro real de errores, entornos/dispositivos y actividades de otros modelos/agentes (seguros y no seguros), no la documentación oficial exacta del repo. Se crean `~/Minasuki Docs/README.md` y `~/Minasuki Docs/pendientes-web.md`; la rama `web` pasa a ser territorio exclusivo de otro agente y cualquier cambio de web se anota como pendiente en markdown.
