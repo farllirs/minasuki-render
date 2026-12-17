@@ -36,11 +36,37 @@ Las tres se renderizaron con el propio motor desde HTML, sin capturas ni retoque
 node examples/render-templates.mjs
 ```
 
-## Primer render
+## Instalación
+
+El paquete se distribuye como **GitHub Release** (`v1.1.0`), sin depender de publicar en el registro npm. No hace falta iniciar sesión en npm: las dependencias públicas las resuelve npm y el paquete se descarga del Release.
+
+### Paquete npm (recomendado)
 
 ```bash
-npm install minasuki-render
+curl -fL -o minasuki-render-1.1.0.tgz \
+  https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz
+npm install ./minasuki-render-1.1.0.tgz
 ```
+
+También se puede instalar directo desde la URL:
+
+```bash
+npm install https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz
+```
+
+### Código fuente + assets reales
+
+```bash
+curl -fL -o minasuki-render-1.1.0-source.tar.gz \
+  https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0-source.tar.gz
+tar -xzf minasuki-render-1.1.0-source.tar.gz
+cd minasuki-render-1.1.0
+npm ci
+```
+
+El paquete npm incluye `src/`, `bin/`, `cjs/`, `fonts/`, `types/`, `gateway/` y `README.md` (78 archivos, sin `node_modules`). El tarball de código fuente añade `tests/`, `examples/`, `assets/readme/` y la documentación del repositorio, también sin `node_modules` ni archivos de entorno.
+
+## Primer render
 
 ```js
 import { render } from 'minasuki-render';

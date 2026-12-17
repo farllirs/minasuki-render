@@ -2,7 +2,7 @@
 
 > Estado del motor HTML/CSS → imagen. Última actualización: 2026-12-17 (versión **1.1.0**).
 > Plan 1.1 (`PLAN-1.1.md`): **F0–F6 completas**, incluida la prueba real 5.3 en un dominio temporal gratuito de Cloudflare sin iniciar sesión ni vincular dominio/cuenta propia. **F7 completada:** rama `web` y página estática `site/` publicada en Vercel y en `https://minasuki.farllirs.com` (Cloudflare CNAME + TLS Let's Encrypt).
-> `npm test` **64/64** en verde · 12/12 goldens visuales sin diferencias (0.000 %) · `npm pack` + instalación limpia ESM/CJS/CLI/`serve` verificados · CLIs globales `vercel` 69.4.0, `wrangler` 4.175.0 y `cf` 1.1.0 instalados.
+> `npm test` **64/64** en verde · 12/12 goldens visuales sin diferencias (0.000 %) · `npm pack` + instalación limpia ESM/CJS/CLI/`serve` verificados · CLIs globales `vercel` 69.4.0, `wrangler` 4.175.0 y `cf` 1.1.0 instalados. **F8 completada:** repo limpio sin `node_modules`/temporales y Release `v1.1.0` en GitHub con paquete npm + fuentes/assets para `curl` + `npm`.
 
 ## Actualización 1.1 (2026-12-17)
 
@@ -53,6 +53,21 @@
 - Validación local y en vivo: `node --check`, JSON, referencias locales, IDs/ARIA sin duplicados, CSS 230/230 llaves, Python HTTP 200, `node --test` **64/64**, goldens **12/12**, `npm pack --dry-run` limpio.
 - Automatización GitHub→Vercel pendiente de una *Login Connection* de GitHub en Vercel (el despliegue por CLI funciona); `main` conserva solo cliente + pasarela y `web` la web.
 
+### Distribución y limpieza (F8)
+
+- Repo limpio: eliminados `node_modules/`, `site/.vercel/` y `site/.env.local`; `examples/workers/` (borrador del Señor) se mantiene intacto y sin commitear.
+- **GitHub Release `v1.1.0`** con dos assets:
+  - `minasuki-render-1.1.0.tgz` — paquete npm (78 archivos, sin `node_modules`).
+  - `minasuki-render-1.1.0-source.tar.gz` — código fuente + tests + `examples/` + `assets/` reales + docs (`git archive main`, sin `node_modules` ni archivos de entorno).
+- Instalación documentada sin depender del registro npm:
+  ```bash
+  curl -fL -o minasuki-render-1.1.0.tgz \
+    https://github.com/farllirs/minasuki-render/releases/download/v1.1.0/minasuki-render-1.1.0.tgz
+  npm install ./minasuki-render-1.1.0.tgz
+  ```
+- Portada `site/index.html` y `README.md` actualizados al comando `curl` + `npm`; portada redeployada en Vercel.
+- Motivo: la cuenta npm del Señor está fuera de servicio por un problema de autenticación en dos factores; el Release cubre descarga e instalación sin publicar en npm.
+
 ## Resumen ejecutivo
 
 | Área | Estado |
@@ -67,6 +82,7 @@
 | README, ejemplos y plantillas reales | Completo |
 | `npm pack` + instalación limpia ESM/CJS/CLI/serve | Completo |
 | Web de presentación (`web` → `site/`, Vercel + Cloudflare) | Completo — `https://minasuki.farllirs.com` |
+| Release GitHub `v1.1.0` + repo limpio sin dependencias | Completo — instalación con `curl` + `npm` |
 
 ## Checklist del plan
 
@@ -86,6 +102,7 @@
 - [x] **13 Plantillas reales** — welcome 900×300, perfil 960×600, levelup 900×300; **sin warnings** y revisadas visualmente.
 - [x] **14 Empaquetado** — `npm pack` → `minasuki-render-1.0.0.tgz`; instalación limpia y pruebas ESM, CJS, CLI y `serve`.
 - [x] **F7 Web** — rama `web` con `site/` estático; Vercel `minasuki-render-web`; Cloudflare CNAME `minasuki → cname.vercel-dns.com` + TXT de verificación; `https://minasuki.farllirs.com` en vivo con TLS.
+- [x] **F8 Release** — repo limpio sin `node_modules`/basura; Release GitHub `v1.1.0` con paquete npm + fuente/assets; instalación `curl` + `npm`.
 
 ## Pruebas
 

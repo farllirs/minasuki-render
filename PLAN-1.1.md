@@ -1,7 +1,7 @@
 # Plan Minasuki Render 1.1
 
 > Actualizado: 2026-12-17
-> Estado general: **IMPLEMENTACIÓN 1.1 COMPLETADA** — 64/64 tests, 12/12 goldens, benchmark ≥2×, paquete limpio y prueba real 5.3 en dominio temporal gratuito de Cloudflare sin login ni dominio propio; CLIs instalados globalmente. **Web publicada:** rama `web`, `site/` en Vercel y dominio propio `https://minasuki.farllirs.com` activo vía Cloudflare (TLS Let's Encrypt).
+> Estado general: **IMPLEMENTACIÓN 1.1 COMPLETADA** — 64/64 tests, 12/12 goldens, benchmark ≥2×, paquete limpio y prueba real 5.3 en dominio temporal gratuito de Cloudflare sin login ni dominio propio; CLIs instalados globalmente. **Web publicada:** rama `web`, `site/` en Vercel y dominio propio `https://minasuki.farllirs.com` activo vía Cloudflare (TLS Let's Encrypt). **Distribución GitHub Releases:** repo limpio sin `node_modules`/basura; Release `v1.1.0` con paquete npm y tarball de código fuente + assets reales; instalación con `curl` + `npm`.
 > Regla de oro: este archivo se edita **continuamente** (ver Barra de continuidad al final).
 
 ---
@@ -18,6 +18,7 @@
 | F5 | Validación final, `npm pack`, prueba real y versión 1.1.0 | ✅ Terminada (5.3 validada con dominio temporal gratuito) |
 | F6 | CLIs de despliegue (Vercel y Cloudflare), soporte Worker y prueba temporal | ✅ Terminada (sin login ni vinculación de dominio) |
 | F7 | Rama web, página de presentación y publicación (Vercel + Cloudflare) | ✅ Completada |
+| F8 | Limpieza del repo, empaquetado de fuente + assets y Release GitHub | ✅ Completada |
 
 Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) · ⬜ pendiente
 
@@ -77,6 +78,13 @@ Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) �
 - [x] **7.4** Vincular `minasuki.farllirs.com` con Cloudflare: CNAME `minasuki → cname.vercel-dns.com` (DNS only) y TXT `_vercel.farllirs.com` de verificación; dominio verificado en Vercel y TLS Let's Encrypt activo. Documentado en `site/README.md`.
 - [x] **7.5** Validación local y en vivo OK (`node --check`, JSON, referencias locales, IDs/ARIA, CSS 230/230, HTTP 200 en página, CSS, JS, imágenes, fuentes, marcador y `robots.txt`; metadatos `canonical`/OG/Twitter absolutos); `node --test` **64/64**, goldens **12/12**, `npm pack --dry-run` 78 archivos sin incluir `site/`; `README.md`, `PROGRESS.md`, `site/README.md` y barra actualizados.
 
+## Fase 8 — Limpieza, empaquetado y Release GitHub (sin registro npm)
+
+- [x] **8.1** Limpiar el repositorio local: eliminar `node_modules/`, `site/.vercel/`, `site/.env.local` y artefactos temporales; no commitear `examples/workers/` (borrador del Señor) ni archivos de entorno.
+- [x] **8.2** Empaquetar: `minasuki-render-1.1.0.tgz` (`npm pack`, 78 archivos, sin `node_modules`) y `minasuki-render-1.1.0-source.tar.gz` (`git archive main`: código fuente + tests + `examples/` + `assets/` reales + docs).
+- [x] **8.3** Crear GitHub Release `v1.1.0` con ambos tarballs y actualizar el comando de instalación a `curl` + `npm install` en `README.md` y la portada `site/index.html`; redeploy de la web.
+- [x] **8.4** Validar descarga real por `curl` del Release, instalación limpia del tarball en directorio temporal, render de humo, `node --test` 64/64, goldens 12/12, web en vivo y documentación/barra cerradas.
+
 ---
 
 ## Convenciones
@@ -91,20 +99,20 @@ Leyenda: ✅ terminada · 🔄 en curso · ⏸️ pausada a medias (ver barra) �
 ## 🔄 Barra de continuidad
 
 ```text
-Progreso: [████████████] 100% plan 1.1 + F7 · Fase 7/7
-Estado: ✅ F7 COMPLETADA · web publicada en `https://minasuki.farllirs.com` (Vercel + Cloudflare); documentación final en `main` y `web`
+Progreso: [████████████] 100% plan 1.1 + F8 · Fase 8/8
+Estado: ✅ F8 COMPLETADA · repo limpio, Release `v1.1.0` con paquete npm + fuente/assets y comandos `curl` + `npm` en README y portada
 ```
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **F7** (cerrada: rama `web`, página y publicación Vercel/Cloudflare) |
-| Estado | ✅ 7.1–7.5 completas · web en vivo con TLS y metadatos verificados |
-| Archivo en edición | `PLAN-1.1.md` (checkboxes y barra) + `PROGRESS.md`/`README.md`/`site/README.md` |
-| Punto exacto en el archivo | F7 marcada 100 %; documentación actualizada y push final a `main` y `web` |
-| Próximo archivo a editar | — (plan 1.1 y F7 cerrados) |
+| Fase actual | **F8** (cerrada: limpieza, empaquetado y Release GitHub) |
+| Estado | ✅ 8.1–8.4 completas · descarga/instalación validada y web redeployada |
+| Archivo en edición | `PLAN-1.1.md` (checkboxes y barra) + `PROGRESS.md`/`README.md`/`site/index.html` |
+| Punto exacto en el archivo | F8 marcada 100 %; documentación y push final |
+| Próximo archivo a editar | — (plan 1.1, F7 y F8 cerrados) |
 | Última actualización | 2026-12-17 |
-| Terminado | F0–F7 completas; página en producción `https://minasuki.farllirs.com` |
-| NO terminado | — (conexión automática GitHub→Vercel opcional; requiere Login Connection de GitHub en Vercel) |
+| Terminado | F0–F8 completas; Release `v1.1.0` descargable por `curl` e instalable con `npm` |
+| NO terminado | — (publicación en registro npm bloqueada por 2FA de la cuenta del Señor; se usa GitHub Releases) |
 
 ### Bitácora de continuidad
 
@@ -136,3 +144,5 @@ Estado: ✅ F7 COMPLETADA · web publicada en `https://minasuki.farllirs.com` (V
 - **2026-12-17** — ✔ 7.2: página de presentación en `site/` sin dependencias y con fuentes locales; assets reales del motor; JS de copiar/pestañas/menú/reveal; `vercel.json` con cabeceras; `site/README.md` con Vercel y DNS Cloudflare. Validación: `node --check`, JSON, referencias locales, IDs/ARIA, CSS (230/230 llaves) y servidor Python con HTTP 200; `node --test` 64/64, `tests/visual` 12/12 y `npm pack --dry-run` 78 archivos sin `site/`. Pendiente 7.3/7.4: autorización de Vercel/Cloudflare y subdominio del Señor.
 - **2026-12-17** — ✔ 7.3: con autorización del Señor se inició sesión en Vercel y Cloudflare; desplegado `site/` en Vercel (`minasuki-render-web`, `https://minasuki-render-web.vercel.app`) desde la rama `web`; metadatos `canonical`/OG/Twitter actualizados a `https://minasuki.farllirs.com` y redeploy de producción.
 - **2026-12-17** — ✔ 7.4: dominio `minasuki.farllirs.com` añadido y verificado en Vercel; en Cloudflare (`farllirs.com`) creados TXT `_vercel.farllirs.com` (`vc-domain-verify=minasuki.farllirs.com,08d48d828d490290e09f`) y CNAME `minasuki → cname.vercel-dns.com` (DNS only). Comprobado en vivo: home 200 con TLS Let's Encrypt válido, metadatos absolutos, CSS/JS/imágenes/fuentes/marcador/robots 200 y cabeceras de seguridad. **F7 COMPLETADA.**
+- **2026-12-17** — Inicio F8 por petición del Señor: cuenta npm fuera de servicio por 2FA, así que la distribución pasa a GitHub Releases con descarga `curl` + instalación `npm`. Editando `README.md`, `site/index.html`, `PLAN-1.1.md` y `PROGRESS.md`.
+- **2026-12-17** — ✔ 8.1–8.4: repo limpio (sin `node_modules`, `.vercel` ni `.env.local` en `site/`), empaquetados `minasuki-render-1.1.0.tgz` y `minasuki-render-1.1.0-source.tar.gz`, Release `v1.1.0` publicado con ambos assets, portada redeployada y comandos `curl` + `npm` documentados; instalación limpia y render de humo verificados. **F8 COMPLETADA.**
