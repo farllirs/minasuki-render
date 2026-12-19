@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Renders — Minasuki Render</title>
+  <meta name="description" content="Explora y descarga imágenes PNG generadas localmente con Minasuki Render.">
+  <link rel="icon" href="/assets/minasuki-mark-honey.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="site-shell">
+  <header class="site-header" id="site-header">
+    <div class="container nav">
+      <a class="brand" href="/" data-route="/"><img class="brand-mark" src="/assets/minasuki-mark-honey.svg" width="30" height="30" alt=""><span class="brand-name">Minasuki</span><span class="brand-tag">beta</span></a>
+      <nav class="nav-links" aria-label="Principal">
+        <a class="nav-link" href="/" data-route="/">Inicio</a><a class="nav-link" href="/docs/" data-route="/docs">Docs</a><a class="nav-link" href="/api/" data-route="/api">API</a><a class="nav-link is-active" href="/renders/" data-route="/renders">Renders</a><a class="nav-link" href="/changelog/" data-route="/changelog">Cambios</a><a class="nav-link" href="/license/" data-route="/license">Licencia</a>
+      </nav>
+      <div class="nav-right"><span class="nav-version" data-version-label>v1.1.1 · beta</span><a class="nav-gh" href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer" aria-label="Repositorio en GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4.01 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="nav-gh-text">GitHub</span></a><button class="nav-toggle" type="button" data-menu-toggle aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button></div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" hidden><div class="container mobile-menu-inner">
+      <a class="mobile-menu-link" href="/" data-route="/">Inicio</a><a class="mobile-menu-link" href="/docs/" data-route="/docs">Documentación</a><a class="mobile-menu-link" href="/api/" data-route="/api">API</a><a class="mobile-menu-link is-active" href="/renders/" data-route="/renders">Renders</a><a class="mobile-menu-link" href="/changelog/" data-route="/changelog">Cambios</a><a class="mobile-menu-link" href="/license/" data-route="/license">Licencia</a><a class="mobile-menu-link" href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer">Repositorio ↗</a>
+    </div></div>
+  </header>
+
+  <main id="contenido" class="section">
+    <div class="container">
+      <section class="view is-active" data-view="#galeria" data-view-title="Renders">
+        <div class="section-head">
+          <div><p class="eyebrow">Galería · salida real del motor</p><h1>Renders <span class="accent">para descargar.</span></h1><p class="lead">Imágenes PNG creadas en este repositorio con Minasuki Render. Abre cada pieza o descárgala en tamaño original.</p></div>
+        </div>
+        <div class="render-grid">
+          <article class="render-card">
+            <figure><img src="/assets/renders/showcase-render.png" width="1200" height="620" alt="Muestra de un certificado, una tarjeta social y un reporte generados por Minasuki Render" loading="lazy" decoding="async"></figure>
+            <div class="render-card-body"><p class="card-label">01 · Casos de uso</p><div class="render-card-title"><h2>Genera piezas con datos</h2><span class="render-dimensions">1200 × 620</span></div><p>Certificado, tarjeta social y reporte compuestos en HTML/CSS y convertidos a PNG por el motor.</p><div class="render-actions"><a class="btn btn-primary" href="/assets/renders/showcase-render.png" download="minasuki-showcase-render.png">Descargar PNG ↓</a><a class="btn" href="/assets/renders/showcase-render.png" target="_blank" rel="noopener noreferrer">Ver original ↗</a></div></div>
+          </article>
+          <article class="render-card">
+            <figure><img src="/assets/renders/formats-render.png" width="1200" height="540" alt="Tarjetas con los formatos PNG, JPEG, WebP, SVG, GIF, APNG y RAW que genera el motor" loading="lazy" decoding="async"></figure>
+            <div class="render-card-body"><p class="card-label">02 · Formatos</p><div class="render-card-title"><h2>Una API, siete formatos</h2><span class="render-dimensions">1200 × 540</span></div><p>Composición informativa creada por el motor para mostrar los formatos de salida disponibles.</p><div class="render-actions"><a class="btn btn-primary" href="/assets/renders/formats-render.png" download="minasuki-formats-render.png">Descargar PNG ↓</a><a class="btn" href="/assets/renders/formats-render.png" target="_blank" rel="noopener noreferrer">Ver original ↗</a></div></div>
+          </article>
+        </div>
+        <div class="note"><strong>Archivos originales.</strong> La descarga usa los PNG que están en <code>site/assets/renders/</code>; no se convierten ni se comprimen en el navegador.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-inner">
+    <div class="footer-brand"><img src="/assets/minasuki-mark-honey.svg" width="24" height="24" alt=""><div><div class="footer-brand-name">Minasuki Render</div><small>Motor HTML/CSS a imagen para Node.js</small></div></div>
+    <div class="footer-links"><a href="/docs/">Docs</a><a href="/api/">API</a><a href="/renders/">Renders</a><a href="/changelog/">Cambios</a><a href="/license/">Licencia</a><a href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+    <div class="footer-meta"><span data-version-label>v1.1.1 · beta</span><br><span>© 2026 Farlli.rs</span></div>
+  </div></footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f4f1e9">
+  <title>API — Minasuki Render</title>
+  <meta name="description" content="Referencia de la API pública de Minasuki Render: funciones, opciones y compatibilidad.">
+  <link rel="icon" href="/assets/minasuki-mark-honey.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
+<div class="ambient" aria-hidden="true">
+  <div class="mesh mesh-a" data-parallax="0.03"></div>
+  <div class="mesh mesh-b" data-parallax="0.05"></div>
+  <div class="mesh mesh-c" data-parallax="0.02"></div>
+  <div class="mesh mesh-d" data-parallax="0.06"></div>
+  <div class="ambient-grid"></div>
+  <div class="ambient-noise"></div>
+</div>
+<div class="site-shell">
+  <header class="site-header" id="site-header">
+    <div class="container nav">
+      <a class="brand" href="/" data-route="/"><img class="brand-mark" src="/assets/minasuki-mark-honey.svg" width="30" height="30" alt=""><span class="brand-name">Minasuki</span><span class="brand-tag">beta</span></a>
+      <nav class="nav-links" aria-label="Principal">
+        <a class="nav-link" href="/" data-route="/">Inicio</a>
+        <a class="nav-link" href="/docs/" data-route="/docs">Docs</a>
+        <a class="nav-link is-active" href="/api/" data-route="/api">API</a>
+        <a class="nav-link" href="/renders/" data-route="/renders">Renders</a>
+        <a class="nav-link" href="/changelog/" data-route="/changelog">Cambios</a>
+        <a class="nav-link" href="/license/" data-route="/license">Licencia</a>
+      </nav>
+      <div class="nav-right">
+        <span class="nav-version" data-version-label>v1.1.1 · beta</span>
+        <a class="nav-gh" href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer" aria-label="Repositorio en GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38l-.01-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.93-.89-1.18-.89-1.18-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4.01 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48l-.01 2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span class="nav-gh-text">GitHub</span></a>
+        <button class="nav-toggle" type="button" data-menu-toggle aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" hidden>
+      <div class="container mobile-menu-inner">
+        <a class="mobile-menu-link" href="/" data-route="/">Inicio</a>
+        <a class="mobile-menu-link" href="/docs/" data-route="/docs">Documentación</a>
+        <a class="mobile-menu-link is-active" href="/api/" data-route="/api">API</a>
+        <a class="mobile-menu-link" href="/renders/" data-route="/renders">Renders</a>
+        <a class="mobile-menu-link" href="/changelog/" data-route="/changelog">Cambios</a>
+        <a class="mobile-menu-link" href="/license/" data-route="/license">Licencia</a>
+        <a class="mobile-menu-link" href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer">Repositorio ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Referencia</p>
+          <h1 style="font-size:clamp(34px,4.6vw,58px);margin-bottom:10px">API del <span class="accent">motor.</span></h1>
+          <p class="lead">Superficie pública de <code>minasuki-render</code>. Lo que importar, qué devuelve y qué opciones acepta. Sincronizado con cada release.</p>
+        </div>
+      </div>
+
+      <div class="page-layout">
+        <aside class="side-nav glass-soft" aria-label="Índice de API">
+          <p class="side-nav-title">Contenido</p>
+          <div class="side-select">
+            <select data-view-select aria-label="Seleccionar sección">
+              <option value="#resumen">Superficie pública</option>
+              <option value="#funciones">Firmas y parámetros</option>
+              <option value="#compatibilidad">Entorno y requisitos</option>
+            </select>
+          </div>
+          <ul class="side-nav-list">
+            <li><a href="#resumen" data-goto="#resumen" class="is-active"><span class="nav-index">01</span>Resumen</a></li>
+            <li><a href="#funciones" data-goto="#funciones"><span class="nav-index">02</span>Funciones</a></li>
+            <li><a href="#compatibilidad" data-goto="#compatibilidad"><span class="nav-index">03</span>Compatibilidad</a></li>
+          </ul>
+        </aside>
+
+        <div class="doc-main">
+          <article class="view is-active" data-view="#resumen" data-view-title="API · resumen">
+            <div class="doc-block">
+              <p class="eyebrow">01 / Resumen</p>
+              <h2>Qué exporta el paquete</h2>
+              <p>Todo desde <code>minasuki-render</code>, en ESM, CommonJS y con tipos TypeScript listos para usar.</p>
+              <div class="glass-soft" style="padding:22px;margin-top:14px">
+                <div style="display:flex;flex-wrap:wrap;gap:14px">
+                  <div style="flex:1;min-width:240px">
+                    <div class="api-sig">render<span>(input, opts?) → Promise&lt;Buffer | string | RawImage&gt;</span></div>
+                    <p style="font-size:14px;color:var(--ink-soft);margin:6px 0 0">HTML/CSS a imagen de un solo tiro.</p>
+                  </div>
+                  <div style="flex:1;min-width:240px">
+                    <div class="api-sig">serve<span>(opts?) → http.Server</span></div>
+                    <p style="font-size:14px;color:var(--ink-soft);margin:6px 0 0">Servidor HTTP local que sirve renders.</p>
+                  </div>
+                  <div style="flex:1;min-width:240px">
+                    <div class="api-sig">search<span>(q) → Promise&lt;[]&gt;</span></div>
+                    <p style="font-size:14px;color:var(--ink-soft);margin:6px 0 0">Búsqueda vía pasarela.</p>
+                  </div>
+                  <div style="flex:1;min-width:240px">
+                    <div class="api-sig">createRenderer<span>(opts?) → renderer</span></div>
+                    <p style="font-size:14px;color:var(--ink-soft);margin:6px 0 0">Renderer reutilizable para lotes.</p>
+                  </div>
+                </div>
+              </div>
+              <p>Más abajo verás firmas completas y requisitos de entorno. También están <code>renderFrames</code>, <code>registerFont</code> y <code>createRenderPool</code>.</p>
+            </div>
+          </article>
+
+          <article class="view" data-view="#funciones" data-view-title="API · funciones">
+            <div class="doc-block">
+              <p class="eyebrow">02 / Funciones</p>
+              <h2>Firmas y parámetros</h2>
+
+              <div class="api-item">
+                <div class="api-sig">render<span>(input, opts?) → Promise&lt;Buffer | string | RawImage&gt;</span></div>
+                <p>Renderiza HTML/CSS a imagen. <code>input</code> acepta string HTML, ruta de archivo o URL <code>file:</code>.</p>
+                <table class="mini-table">
+                  <tbody>
+                    <tr><td><code>opts.width</code></td><td><code>number</code> — ancho en px</td></tr>
+                    <tr><td><code>opts.height</code></td><td><code>number</code> — alto en px</td></tr>
+                    <tr><td><code>opts.format</code></td><td><code>'png'|'jpeg'|'webp'|'svg'|'gif'|'apng'|'raw'</code> — default <code>png</code></td></tr>
+                    <tr><td><code>opts.quality</code></td><td><code>number</code> 0-100 (jpeg/webp)</td></tr>
+                    <tr><td><code>opts.out</code></td><td><code>string</code> — ruta de salida (si se omite devuelve Buffer)</td></tr>
+                    <tr><td><code>opts.fonts</code></td><td><code>string[]</code> — rutas de fuentes adicionales</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="api-item">
+                <div class="api-sig">renderFrames<span>(frames, opts?) → Promise&lt;Buffer&gt;</span></div>
+                <p>Renderiza una secuencia de frames (APNG/GIF). Útil para animaciones generadas por código.</p>
+              </div>
+
+              <div class="api-item">
+                <div class="api-sig">createRenderer<span>(opts?) → renderer</span></div>
+                <p>Renderer reutilizable. Llama a <code>renderer.render(input, opts)</code> sin reiniciar el contexto; útil en lotes.</p>
+              </div>
+
+              <div class="api-item">
+                <div class="api-sig">createRenderPool<span>(size?) → pool</span></div>
+                <p>Pool de renderers con <code>defaultPoolSize</code> por defecto. Para renderizado concurrente en servicios.</p>
+              </div>
+
+              <div class="api-item">
+                <div class="api-sig">registerFont<span>(path, family?) → void</span></div>
+                <p>Registra una fuente TTF/OTF/WOFF local para usar en el CSS del documento.</p>
+              </div>
+
+              <div class="api-item">
+                <div class="api-sig">serve<span>(opts?) → http.Server</span></div>
+                <p>Levanta un servidor HTTP local que sirve renders bajo demanda. Ideal para pruebas rápidas.</p>
+              </div>
+
+              <div class="api-item">
+                <div class="api-sig">search<span>(query) → Promise&lt;any&gt;</span></div>
+                <p>Busca contenido vía pasarela <code>gateway/</code> (configurable).</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="view" data-view="#compatibilidad" data-view-title="API · compatibilidad">
+            <div class="doc-block">
+              <p class="eyebrow">03 / Compatibilidad</p>
+              <h2>Entorno y requisitos</h2>
+              <table class="mini-table">
+                <tbody>
+                  <tr><td>Node.js</td><td><code>&gt;= 18</code> (ESM + CommonJS)</td></tr>
+                  <tr><td>Salidas</td><td>7 formatos: PNG, JPEG, WebP, SVG, GIF, APNG, raw</td></tr>
+                  <tr><td>Fuentes</td><td>12 TTF incluidas; registro de fuentes externas con <code>registerFont()</code></td></tr>
+                  <tr><td>Navegador</td><td>Sin Chromium, sin Puppeteer, sin binarios nativos del motor de render</td></tr>
+                  <tr><td>Tipado</td><td>TypeScript en <code>types/index.d.ts</code></td></tr>
+                  <tr><td>Pasarela</td><td><code>gateway/</code> — búsqueda y servicios externos configurables</td></tr>
+                </tbody>
+              </table>
+              <div class="note"><strong>Versión actual.</strong> La referencia corresponde a la API pública del motor. Sincroniza automáticamente con GitHub Releases.</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand"><img src="/assets/minasuki-mark-honey.svg" width="24" height="24" alt=""><div><div class="footer-brand-name">Minasuki Render</div><small>Motor HTML/CSS a imagen para Node.js</small></div></div>
+      <div class="footer-links"><a href="/docs/">Docs</a><a href="/api/">API</a><a href="/renders/">Renders</a><a href="/changelog/">Cambios</a><a href="/license/">Licencia</a><a href="https://github.com/farllirs/minasuki-render" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+      <div class="footer-meta"><span data-version-label>v1.1.1 · beta</span><br><span>© 2026 Farlli.rs</span></div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

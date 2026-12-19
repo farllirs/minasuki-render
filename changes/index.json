@@ -1,0 +1,8 @@
+{
+  "source": "github-releases",
+  "repo": "farllirs/minasuki-render",
+  "versions": [
+    { "version": "1.1.1", "date": "2026-12-17", "status": "actual", "file": "v1.1.1.md" },
+    { "version": "1.1.0", "date": "2026-12-17", "status": "anterior", "file": "v1.1.0.md" }
+  ]
+}
