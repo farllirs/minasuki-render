@@ -1,7 +1,7 @@
-// Renderiza la suite profesional usando el paquete descargado del GitHub Release.
-// Uso: npm install && npm run render
+// Renderiza la suite profesional desde el checkout actual del motor.
+// Uso: node examples/workers/professional/render-suite.mjs
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { render } from 'minasuki-render';
+import { renderDetailed } from '../../../src/index.js';
 
 const root = new URL('.', import.meta.url);
 const outDir = new URL('output/', root);
@@ -11,7 +11,7 @@ await mkdir(formatsDir, { recursive: true });
 
 let version = '1.1.0';
 try {
-  const pkg = JSON.parse(await readFile(new URL('node_modules/minasuki-render/package.json', root), 'utf8'));
+  const pkg = JSON.parse(await readFile(new URL('../../../package.json', import.meta.url), 'utf8'));
   version = pkg.version;
 } catch { /* el manifest conserva la versión del Release */ }
 
@@ -68,7 +68,7 @@ const templates = [
 
 const manifest = {
   package: `minasuki-render@${version}`,
-  source: 'GitHub Release v1.1.0',
+  source: 'local checkout',
   generatedAt: new Date().toISOString(),
   items: [],
   formats: [],
@@ -77,29 +77,32 @@ const manifest = {
 console.log(`\nMinasuki Render ${version} · suite profesional\n`);
 for (const item of templates) {
   const html = await readFile(new URL(`templates/${item.id}.html`, root), 'utf8');
-  const warnings = [];
   const started = performance.now();
-  const png = await render(html, {
+  const result = await renderDetailed(html, {
     width: item.width,
     height: item.height,
     format: 'png',
-    warnings: (warning) => warnings.push(String(warning)),
   });
   const ms = Math.round(performance.now() - started);
+  const png = Buffer.from(result.data);
   await writeFile(new URL(`output/${item.id}.png`, root), png);
   manifest.items.push({
     ...item,
     file: `output/${item.id}.png`,
+    format: result.format,
     bytes: png.length,
     ms,
-    warnings,
+    timings: result.timings,
+    fonts: result.fonts,
+    resources: result.resources,
+    warnings: result.warnings,
   });
   console.log(
     `${item.id}.png`.padEnd(30),
     `${item.width}×${item.height}`.padEnd(11),
     `${String(png.length).padStart(7)} B`,
     `${String(ms).padStart(5)} ms`,
-    warnings.length ? `⚠ ${warnings.join(' | ')}` : 'sin warnings'
+    result.warnings.length ? `⚠ ${result.warnings.map(w => w.message).join(' | ')}` : 'sin warnings'
   );
 }
 
@@ -111,15 +114,14 @@ const samples = [
   { ext: 'svg', format: 'svg' },
 ];
 for (const sample of samples) {
-  const warnings = [];
   const started = performance.now();
-  const output = await render(invoiceHtml, {
+  const result = await renderDetailed(invoiceHtml, {
     width: 900,
     height: 1160,
     format: sample.format,
     quality: sample.quality,
-    warnings: (warning) => warnings.push(String(warning)),
   });
+  const output = result.data;
   const bytes = Buffer.isBuffer(output) ? output.length : Buffer.byteLength(output);
   await writeFile(new URL(`output/formatos/01-factura.${sample.ext}`, root), output);
   manifest.formats.push({
@@ -127,15 +129,20 @@ for (const sample of samples) {
     format: sample.format,
     bytes,
     ms: Math.round(performance.now() - started),
-    warnings,
+    timings: result.timings,
+    fonts: result.fonts,
+    resources: result.resources,
+    warnings: result.warnings,
   });
   console.log(
     `01-factura.${sample.ext}`.padEnd(30),
     `${String(bytes).padStart(7)} B`,
     `${String(Math.round(performance.now() - started)).padStart(5)} ms`,
-    warnings.length ? `⚠ ${warnings.join(' | ')}` : 'sin warnings'
+    result.warnings.length ? `⚠ ${result.warnings.map(w => w.message).join(' | ')}` : 'sin warnings'
   );
 }
 
 await writeFile(new URL('output/manifest.json', root), JSON.stringify(manifest, null, 2) + '\n');
+const { generateGallery } = await import('../../gallery/generate.mjs');
+await generateGallery();
 console.log('\nManifest: output/manifest.json');

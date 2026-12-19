@@ -7,7 +7,7 @@ import { parseTransform } from '../paint/effects.js';
  */
 export async function buildAnimatedSvg(result, opts = {}) {
   const { doc, sheets, width, height, idMap } = result;
-  const anims = collectAnimations(doc, sheets?.keyframes || {});
+  const anims = collectAnimations(doc, sheets?.keyframes || {}).filter(animation => !animation.smil);
   if (!anims.length) return result.svg;
   const { duration } = totalDuration(anims);
   const total = Math.max(0.1, (typeof opts.animate === 'object' && opts.animate.duration) || duration);

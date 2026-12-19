@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile, writeFile } from 'node:fs/promises';
 import { basename, extname, resolve } from 'node:path';
-import { render, serve } from './index.js';
+import { render, renderDetailed, serve } from './index.js';
 
 const HELP = `minasuki-render — HTML/CSS a imagen sin Chromium
 
@@ -16,8 +16,12 @@ Opciones:
   -w, --width <px>        Viewport (default 800)
   -h, --height <px|auto>  Alto (default auto)
       --scale <n>         Pixel ratio (default 1)
+      --dpr <n>           Alias de --scale
+      --output-width <px> Resolución final horizontal
+      --output-height <px> Resolución final vertical
+      --preset <name>     social-card|presentation|avatar|banner|document
   -f, --format <fmt>      png|jpeg|webp|svg|gif|apng|raw (default según -o)
-  -q, --quality <1-100>   Calidad JPEG/WebP
+  -q, --quality <n|profile> Calidad JPEG/WebP o draft|standard|high|print
       --background <css>  Fondo
       --vars k=v,...
       --base-dir <dir>
@@ -25,6 +29,7 @@ Opciones:
       --gateway-url <url>  Pasarela propia (gateway/) para red y búsqueda
       --gateway-token <t>  Token de la pasarela (opcional)
       --no-js
+      --inspect            Informa dimensiones, formato, bytes, fuentes y warnings
       --fps <n>           FPS de animación (default 10)
       --duration <s>      Duración de animación (default 2)
       --time <s>          Frame estático en el tiempo t
@@ -36,7 +41,7 @@ Opciones:
 
 function parseArgs(argv) {
   const out = { _: [], vars: {} };
-  const takes = new Set(['-o', '--out', '-w', '--width', '-h', '--height', '--scale', '-f', '--format', '-q', '--quality', '--background', '--vars', '--base-dir', '--fps', '--duration', '--time', '--port', '--token', '--gateway-url', '--gateway-token', '--loop']);
+  const takes = new Set(['-o', '--out', '-w', '--width', '-h', '--height', '--scale', '-f', '--format', '-q', '--quality', '--background', '--vars', '--base-dir', '--fps', '--duration', '--time', '--port', '--token', '--gateway-url', '--gateway-token', '--loop', '--dpr', '--output-width', '--output-height', '--preset']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || (a === '-h' && (argv[i + 1] === undefined || argv[i + 1].startsWith('-')))) out.help = true;
@@ -44,9 +49,10 @@ function parseArgs(argv) {
     else if (a === '--allow-network') out.allowNetwork = true;
     else if (a === '--no-js') out.js = false;
     else if (a === '--json') out.json = true;
+    else if (a === '--inspect') out.inspect = true;
     else if (takes.has(a)) {
       const raw = a.replace(/^-+/, '');
-      const key = ({ o: 'out', w: 'width', h: 'height', f: 'format', q: 'quality' })[raw] || raw;
+      const key = ({ o: 'out', w: 'width', h: 'height', f: 'format', q: 'quality', dpr: 'devicePixelRatio' })[raw] || raw;
       const val = argv[++i];
       if (val === undefined) throw new Error(`Falta valor para ${a}`);
       if (key === 'vars') {
@@ -110,7 +116,7 @@ async function main() {
   const html = await readInput(input);
   const format = inferFormat(args.out, args.format);
   const opts = {
-    width: args.width ? Number(args.width) : 800,
+    width: args.width ? Number(args.width) : undefined,
     format,
     allowNetwork: !!args.allowNetwork,
     gateway,
@@ -121,7 +127,11 @@ async function main() {
   };
   if (args.height !== undefined) opts.height = args.height === 'auto' ? 'auto' : Number(args.height);
   if (args.scale) opts.scale = Number(args.scale);
-  if (args.quality) opts.quality = Number(args.quality);
+  if (args['devicePixelRatio']) opts.devicePixelRatio = Number(args.devicePixelRatio);
+  if (args['output-width']) opts.outputWidth = Number(args['output-width']);
+  if (args['output-height']) opts.outputHeight = Number(args['output-height']);
+  if (args.preset) opts.preset = args.preset;
+  if (args.quality) opts.quality = /^\d+(?:\.\d+)?$/.test(args.quality) ? Number(args.quality) : args.quality;
   if (args.background) opts.background = args.background;
   if (format === 'gif' || format === 'apng' || args.fps || args.duration || args.time !== undefined) {
     opts.animate = { fps: args.fps ? Number(args.fps) : 10, duration: args.duration ? Number(args.duration) : 2 };
@@ -129,7 +139,17 @@ async function main() {
     if (format === 'svg') opts.svg = { animated: true };
   }
 
-  const output = await render(html, opts);
+  const detailed = args.inspect ? await renderDetailed(html, opts) : null;
+  const output = detailed ? detailed.data : await render(html, opts);
+  if (detailed) {
+    const bytes = Buffer.isBuffer(output) ? output.length
+      : typeof output === 'string' ? Buffer.byteLength(output)
+        : output?.data ? output.data.byteLength : 0;
+    const { data: _data, ...report } = detailed;
+    report.bytes = bytes;
+    if (args.out) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+    else process.stderr.write(`inspect ${JSON.stringify(report)}\n`);
+  }
   if (format === 'svg') {
     if (args.out) await writeFile(args.out, output);
     else process.stdout.write(output);

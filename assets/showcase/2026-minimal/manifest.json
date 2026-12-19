@@ -1,0 +1,66 @@
+{
+  "palette": {
+    "cream": "#F5EFE3",
+    "honey": "#D49A40",
+    "ink": "#2B2924",
+    "moss": "#7F8971"
+  },
+  "items": [
+    {
+      "name": "01-brand-hero",
+      "template": "01-brand-hero.html",
+      "format": "png",
+      "width": 1200,
+      "height": 630,
+      "bytes": 177544
+    },
+    {
+      "name": "02-tea-product",
+      "template": "02-tea-product.html",
+      "format": "png",
+      "width": 1000,
+      "height": 1000,
+      "bytes": 105824
+    },
+    {
+      "name": "03-engine-dashboard",
+      "template": "03-engine-dashboard.html",
+      "format": "webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 42428
+    },
+    {
+      "name": "04-kyoto-poster",
+      "template": "04-kyoto-poster.html",
+      "format": "jpeg",
+      "width": 900,
+      "height": 1200,
+      "bytes": 90576
+    },
+    {
+      "name": "05-render-pipeline",
+      "template": "05-render-pipeline.html",
+      "format": "svg",
+      "width": 1200,
+      "height": 700,
+      "bytes": 217074
+    },
+    {
+      "name": "06-logo-orbit",
+      "template": "06-logo-orbit.html",
+      "format": "gif",
+      "width": 520,
+      "height": 520,
+      "bytes": 528341
+    },
+    {
+      "name": "07-honey-waves",
+      "template": "07-honey-waves.html",
+      "format": "apng",
+      "width": 520,
+      "height": 520,
+      "bytes": 420301
+    }
+  ]
+}

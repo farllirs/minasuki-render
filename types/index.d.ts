@@ -19,14 +19,19 @@ export interface FontSpec {
   url?: string;
   weight?: number | string;
   style?: 'normal' | 'italic' | 'oblique';
+  required?: boolean;
 }
 
 export interface RenderOptions {
   width?: number;
   height?: number | 'auto';
+  outputWidth?: number;
+  outputHeight?: number;
+  preset?: 'social-card' | 'presentation' | 'avatar' | 'banner' | 'document';
   scale?: number;
+  devicePixelRatio?: number;
   format?: Format;
-  quality?: number;
+  quality?: number | 'draft' | 'standard' | 'high' | 'print';
   background?: string;
   fonts?: FontSpec[];
   vars?: Record<string, string | number>;
@@ -37,11 +42,18 @@ export interface RenderOptions {
   networkTimeoutMs?: number;
   js?: boolean | { timeoutMs?: number; memoryMb?: number };
   animate?: boolean | { fps?: number; duration?: number; loop?: number; time?: number };
-  gif?: { colors?: number; transparent?: boolean; dither?: boolean };
+  gif?: { colors?: number; transparent?: boolean; loop?: number };
+  png?: { compressionLevel?: number };
+  webp?: { lossless?: boolean; method?: number; nearLossless?: number; exact?: boolean };
+  apng?: { colors?: number };
   svg?: { animated?: boolean };
   media?: { colorScheme?: 'light' | 'dark' };
   profile?: boolean;
+  strict?: boolean;
   signal?: AbortSignal;
+  timeoutMs?: number;
+  maxPixels?: number;
+  maxFrames?: number;
   warnings?: (warning: Warning) => void;
 }
 
@@ -49,19 +61,58 @@ export interface RenderInput {
   html: string;
 }
 
-export interface RawFrame {
+export interface RawAnimationFrame {
+  data: Uint8Array | Uint8ClampedArray | ArrayBuffer;
+  width?: number;
+  height?: number;
+  timeMs?: number;
+  delayMs?: number;
+}
+
+export interface RawFrame extends RawAnimationFrame {
   data: Uint8Array;
   width: number;
   height: number;
   timeMs: number;
 }
 
-export interface FramesResult {
+export interface RawAnimationSequence {
+  frames: RawAnimationFrame[];
+  width?: number;
+  height?: number;
+  fps?: number;
+  delays?: number[];
+}
+
+export interface RenderDetailedResult {
+  data: Buffer | string | RawImage;
+  width: number;
+  height: number;
+  format: Format;
+  warnings: Warning[];
+  errors: unknown[];
+  fonts: Array<{ family: string; weight: number; style: string; source?: string }>;
+  frames: number | null;
+  timings: Record<string, number> | null;
+  resources: Array<{ url: string; type: 'image'; width: number; height: number }>;
+}
+
+export interface RenderAnimationOptions extends Omit<RenderOptions, 'format' | 'animate'> {
+  format?: 'gif' | 'apng' | 'svg';
+  fps?: number;
+  duration?: number;
+  loop?: number;
+  timeSource?: 'css-and-svg';
+  delays?: number[];
+}
+
+export interface FramesResult extends RawAnimationSequence {
   frames: RawFrame[];
   width: number;
   height: number;
   fps: number;
   durationMs: number;
+  delays: number[];
 }
 
 export interface RawImage {
@@ -73,6 +124,8 @@ export interface RawImage {
 export interface Renderer {
   render(input: string | RenderInput, opts?: RenderOptions): Promise<Buffer | string | RawImage>;
   renderFrames(input: string | RenderInput, opts?: RenderOptions): Promise<FramesResult>;
+  renderDetailed(input: string | RenderInput, opts?: RenderOptions): Promise<RenderDetailedResult>;
+  renderAnimation(input: string | RenderInput | RawAnimationFrame[] | RawAnimationSequence, opts?: RenderAnimationOptions): Promise<Buffer | string>;
   registerFont(spec: FontSpec): FontSpec | Promise<FontSpec>;
   close(): Promise<void>;
 }
@@ -154,6 +207,8 @@ export interface RenderPool {
 
 export function render(input: string | RenderInput, opts?: RenderOptions): Promise<Buffer | string | RawImage>;
 export function renderFrames(input: string | RenderInput, opts?: RenderOptions): Promise<FramesResult>;
+export function renderDetailed(input: string | RenderInput, opts?: RenderOptions): Promise<RenderDetailedResult>;
+export function renderAnimation(input: string | RenderInput | RawAnimationFrame[] | RawAnimationSequence, opts?: RenderAnimationOptions): Promise<Buffer | string>;
 export function createRenderer(defaults?: RenderOptions): Renderer;
 export function registerFont(spec: FontSpec): FontSpec;
 export function serve(opts?: ServeOptions): Promise<ServerHandle>;
@@ -164,6 +219,8 @@ export function defaultPoolSize(): number;
 declare const api: {
   render: typeof render;
   renderFrames: typeof renderFrames;
+  renderDetailed: typeof renderDetailed;
+  renderAnimation: typeof renderAnimation;
   createRenderer: typeof createRenderer;
   registerFont: typeof registerFont;
   serve: typeof serve;

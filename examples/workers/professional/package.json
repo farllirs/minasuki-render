@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Pruebas profesionales de Minasuki Render fuera de Discord: documentos, certificados, reportes, marca, eventos y producto.",
+  "description": "Pruebas profesionales de Minasuki Render: documentos, certificados, reportes, marca, eventos y producto.",
   "scripts": {
     "render": "node render-suite.mjs",
     "verify": "node verify-suite.mjs"

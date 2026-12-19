@@ -1,0 +1,474 @@
+{
+  "license": "SIL Open Font License 1.1",
+  "fonts": [
+    {
+      "family": "Inter",
+      "file": "Inter-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "Inter",
+      "file": "Inter-Italic.ttf",
+      "weight": 400,
+      "style": "italic",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "Inter",
+      "file": "Inter-Bold.ttf",
+      "weight": 700,
+      "style": "normal",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "Inter",
+      "file": "Inter-BoldItalic.ttf",
+      "weight": 700,
+      "style": "italic",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "NotoSerif",
+      "file": "NotoSerif-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "NotoSerif",
+      "file": "NotoSerif-Italic.ttf",
+      "weight": 400,
+      "style": "italic",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "NotoSerif",
+      "file": "NotoSerif-Bold.ttf",
+      "weight": 700,
+      "style": "normal",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "NotoSerif",
+      "file": "NotoSerif-BoldItalic.ttf",
+      "weight": 700,
+      "style": "italic",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "JetBrainsMono",
+      "file": "JetBrainsMono-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "JetBrainsMono",
+      "file": "JetBrainsMono-Italic.ttf",
+      "weight": 400,
+      "style": "italic",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "JetBrainsMono",
+      "file": "JetBrainsMono-Bold.ttf",
+      "weight": 700,
+      "style": "normal",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "JetBrainsMono",
+      "file": "JetBrainsMono-BoldItalic.ttf",
+      "weight": 700,
+      "style": "italic",
+      "license": "LICENSE-OFL.txt"
+    },
+    {
+      "family": "Urbanist",
+      "file": "Urbanist.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/urbanist-OFL.txt"
+    },
+    {
+      "family": "Rajdhani",
+      "file": "Rajdhani.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/rajdhani-OFL.txt"
+    },
+    {
+      "family": "Lato",
+      "file": "Lato.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/lato-OFL.txt"
+    },
+    {
+      "family": "Lora",
+      "file": "Lora.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/lora-OFL.txt"
+    },
+    {
+      "family": "Manrope",
+      "file": "Manrope.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/manrope-OFL.txt"
+    },
+    {
+      "family": "Caveat",
+      "file": "Caveat.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/caveat-OFL.txt"
+    },
+    {
+      "family": "Montserrat",
+      "file": "Montserrat.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/montserrat-OFL.txt"
+    },
+    {
+      "family": "Nunito",
+      "file": "Nunito.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/nunito-OFL.txt"
+    },
+    {
+      "family": "Oswald",
+      "file": "Oswald.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/oswald-OFL.txt"
+    },
+    {
+      "family": "Raleway",
+      "file": "Raleway.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/raleway-OFL.txt"
+    },
+    {
+      "family": "Rubik",
+      "file": "Rubik.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/rubik-OFL.txt"
+    },
+    {
+      "family": "IBM Plex Mono",
+      "file": "IBMPlexMono.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/ibmplexmono-OFL.txt"
+    },
+    {
+      "family": "IBM Plex Sans",
+      "file": "IBMPlexSans.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/ibmplexsans-OFL.txt"
+    },
+    {
+      "family": "Playfair Display",
+      "file": "PlayfairDisplay.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/playfairdisplay-OFL.txt"
+    },
+    {
+      "family": "Source Sans 3",
+      "file": "SourceSans3.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/sourcesans3-OFL.txt"
+    },
+    {
+      "family": "DM Sans",
+      "file": "DMSans.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/dmsans-OFL.txt"
+    },
+    {
+      "family": "DM Mono",
+      "file": "DMMono.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/dmmono-OFL.txt"
+    },
+    {
+      "family": "Lexend",
+      "file": "Lexend.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/lexend-OFL.txt"
+    },
+    {
+      "family": "Red Hat Display",
+      "file": "RedHatDisplay.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/redhatdisplay-OFL.txt"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "file": "PlusJakartaSans.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/plusjakartasans-OFL.txt"
+    },
+    {
+      "family": "Bangers",
+      "file": "Bangers-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/bangers-OFL.txt"
+    },
+    {
+      "family": "Comic Neue",
+      "file": "ComicNeue-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/comicneue-OFL.txt"
+    },
+    {
+      "family": "Press Start 2P",
+      "file": "PressStart2P-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/pressstart2p-OFL.txt"
+    },
+    {
+      "family": "Silkscreen",
+      "file": "Silkscreen-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/silkscreen-OFL.txt"
+    },
+    {
+      "family": "VT323",
+      "file": "VT323-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/vt323-OFL.txt"
+    },
+    {
+      "family": "Pixelify Sans",
+      "file": "PixelifySanswght.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/pixelifysans-OFL.txt"
+    },
+    {
+      "family": "Audiowide",
+      "file": "Audiowide-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/audiowide-OFL.txt"
+    },
+    {
+      "family": "Oxanium",
+      "file": "Oxaniumwght.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/oxanium-OFL.txt"
+    },
+    {
+      "family": "Russo One",
+      "file": "RussoOne-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/russoone-OFL.txt"
+    },
+    {
+      "family": "Righteous",
+      "file": "Righteous-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/righteous-OFL.txt"
+    },
+    {
+      "family": "Bungee",
+      "file": "Bungee-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/bungee-OFL.txt"
+    },
+    {
+      "family": "Chakra Petch",
+      "file": "ChakraPetch-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/chakrapetch-OFL.txt"
+    },
+    {
+      "family": "Share Tech Mono",
+      "file": "ShareTechMono-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/sharetechmono-OFL.txt"
+    },
+    {
+      "family": "Space Mono",
+      "file": "SpaceMono-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/spacemono-OFL.txt"
+    },
+    {
+      "family": "Fredoka",
+      "file": "Fredokawdth-wght.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/fredoka-OFL.txt"
+    },
+    {
+      "family": "Lilita One",
+      "file": "LilitaOne-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/lilitaone-OFL.txt"
+    },
+    {
+      "family": "Jersey10",
+      "file": "Jersey10-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/jersey10-OFL.txt"
+    },
+    {
+      "family": "Boogaloo",
+      "file": "Boogaloo-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/boogaloo-OFL.txt"
+    },
+    {
+      "family": "Black Ops One",
+      "file": "BlackOpsOne-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/blackopsone-OFL.txt"
+    },
+    {
+      "family": "Tiny5",
+      "file": "Tiny5BLED-JITT-ROND-wdth-wght.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/tiny5-OFL.txt"
+    },
+    {
+      "family": "Micro5",
+      "file": "Micro5-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/micro5-OFL.txt"
+    },
+    {
+      "family": "Sixtyfour",
+      "file": "SixtyfourBLED-SCAN.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/sixtyfour-OFL.txt"
+    },
+    {
+      "family": "Jacquard12",
+      "file": "Jacquard12-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/jacquard12-OFL.txt"
+    },
+    {
+      "family": "Jacquard24",
+      "file": "Jacquard24-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/jacquard24-OFL.txt"
+    },
+    {
+      "family": "Knewave",
+      "file": "Knewave-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/knewave-OFL.txt"
+    },
+    {
+      "family": "Bungee Inline",
+      "file": "BungeeInline-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/bungeeinline-OFL.txt"
+    },
+    {
+      "family": "Bowlby One",
+      "file": "BowlbyOne-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/bowlbyone-OFL.txt"
+    },
+    {
+      "family": "Bungee Outline",
+      "file": "BungeeOutline-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/bungeeoutline-OFL.txt"
+    },
+    {
+      "family": "BebasNeue",
+      "file": "BebasNeue-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/bebasneue-OFL.txt"
+    },
+    {
+      "family": "SpaceGrotesk",
+      "file": "SpaceGrotesk-Variable.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/spacegrotesk-OFL.txt"
+    },
+    {
+      "family": "InstrumentSerif",
+      "file": "InstrumentSerif-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/instrumentserif-OFL.txt"
+    },
+    {
+      "family": "InstrumentSerif",
+      "file": "InstrumentSerif-Italic.ttf",
+      "weight": 400,
+      "style": "italic",
+      "license": "licenses/instrumentserif-OFL.txt"
+    },
+    {
+      "family": "BarlowCondensed",
+      "file": "BarlowCondensed-Regular.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/barlowcondensed-OFL.txt"
+    },
+    {
+      "family": "BarlowCondensed",
+      "file": "BarlowCondensed-SemiBold.ttf",
+      "weight": 600,
+      "style": "normal",
+      "license": "licenses/barlowcondensed-OFL.txt"
+    },
+    {
+      "family": "Orbitron",
+      "file": "Orbitron-Variable.ttf",
+      "weight": 400,
+      "style": "normal",
+      "license": "licenses/orbitron-OFL.txt"
+    }
+  ]
+}

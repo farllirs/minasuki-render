@@ -12,8 +12,13 @@ import { imageSize } from 'image-size';
 import { performance } from 'node:perf_hooks';
 
 export const DEFAULT_WIDTH = 800;
+const DIMENSION_PRESETS = {
+  'social-card': [1200, 630], presentation: [1920, 1080], avatar: [512, 512],
+  banner: [1500, 500], document: [1240, 1754],
+};
 
 export async function renderDocument(input, opts = {}, hooks = {}) {
+  validateRenderOptions(opts);
   const profile = !!(opts.profile || process.env.MINASUKI_PROFILE);
   const timings = profile ? {} : null;
   let lastMark = profile ? performance.now() : 0;
@@ -32,9 +37,13 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
   const html0 = typeof input === 'string' ? input : (input?.html ?? '');
   const html = applyVars(html0, opts.vars);
   const doc = parseHTML(html);
+  validateSvgMarkup(html, doc, warn);
   mark('parse');
-  const width = Math.max(1, Math.round(opts.width || DEFAULT_WIDTH));
-  const heightOpt = opts.height === 'auto' || opts.height == null ? 'auto' : Math.max(1, Math.round(opts.height));
+  const dimensions = DIMENSION_PRESETS[opts.preset];
+  const widthInput = opts.width ?? dimensions?.[0] ?? DEFAULT_WIDTH;
+  const heightInput = opts.height ?? dimensions?.[1] ?? 'auto';
+  const width = Math.max(1, Math.round(widthInput));
+  const heightOpt = heightInput === 'auto' ? 'auto' : Math.max(1, Math.round(heightInput));
 
   const signal = opts.signal;
   const deadline = opts.deadline ?? (opts.timeoutMs ? Date.now() + opts.timeoutMs : null);
@@ -85,7 +94,10 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     await fm.registerFontFace(ff, net.fetch);
   }
   for (const spec of opts.fonts || []) {
-    try { await fm.register({ ...spec, fetchFn: net.fetch }); } catch (e) { warn({ code: 'font', message: e.message }); }
+    try { await fm.register({ ...spec, fetchFn: net.fetch }); } catch (e) {
+      if (spec.required) throw e;
+      warn({ code: 'font', family: spec.name || spec.family, source: spec.path || spec.url, message: e.message });
+    }
   }
   mark('fonts');
 
@@ -100,7 +112,10 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     const anims = collectAnimations(doc, sheets.keyframes);
     if (anims.length) {
       const { overrides } = applyTime(initOverrideState(anims), Number(opts.animate.time) || 0);
-      for (const [el, map] of overrides) for (const [p, v] of Object.entries(map)) el.__s[p] = v;
+      for (const [el, map] of overrides) {
+        el.__animOverrides = { ...(el.__animOverrides || {}), ...map };
+        for (const [p, v] of Object.entries(map)) el.__s[p] = v;
+      }
     }
   }
 
@@ -128,6 +143,27 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
     useTwemoji: !!opts.emoji,
   });
   const layout = layoutDocument(root, { width, height: heightOpt }, fm, ctx);
+  let scale = Number(opts.devicePixelRatio ?? opts.scale ?? 1);
+  const requestedScales = [];
+  if (opts.outputWidth != null) requestedScales.push(Number(opts.outputWidth) / layout.width);
+  if (opts.outputHeight != null) requestedScales.push(Number(opts.outputHeight) / layout.height);
+  if (requestedScales.length) {
+    if (requestedScales.some(value => Math.abs(value - requestedScales[0]) > 0.001)) {
+      throw new TypeError('outputWidth y outputHeight deben conservar la proporción del viewport');
+    }
+    if ((opts.scale != null || opts.devicePixelRatio != null) && Math.abs(scale - requestedScales[0]) > 0.001) {
+      throw new TypeError('scale/devicePixelRatio no coincide con las dimensiones de salida solicitadas');
+    }
+    scale = requestedScales[0];
+  }
+  const outputWidth = Math.round(layout.width * scale);
+  const outputHeight = Math.round(layout.height * scale);
+  if (scale === 1 && (layout.width >= 2000 || layout.height >= 1500)) {
+    warn({ code: 'resolution-scale', message: 'El viewport es grande y scale=1; considera devicePixelRatio o un perfil de mayor calidad' });
+  }
+  const pixelLimit = opts.maxPixels;
+  const rasterPixels = outputWidth * outputHeight;
+  if (pixelLimit != null && rasterPixels > Number(pixelLimit)) throw new RangeError(`La salida requiere ${rasterPixels} píxeles; el límite es ${pixelLimit}`);
   checkpoint();
   mark('layout');
 
@@ -151,7 +187,18 @@ export async function renderDocument(input, opts = {}, hooks = {}) {
   checkpoint();
   mark('paint+svg');
 
-  return { svg, width: layout.width, height: layout.height, scene, canvasBackground, doc, root, fonts: fm, warnings, net, idMap, sheets, resolveImage, opts, timings };
+  if (opts.strict) {
+    const blockingWarnings = warnings.filter(item => item.code !== 'font-loaded');
+    if (blockingWarnings.length) {
+      const error = new Error(`Render estricto cancelado: ${blockingWarnings.length} advertencia(s)`);
+      error.name = 'RenderWarningError';
+      error.code = 'STRICT_RENDER_WARNINGS';
+      error.warnings = blockingWarnings;
+      throw error;
+    }
+  }
+  const resources = [...imageCache.entries()].map(([url, image]) => ({ url, type: 'image', width: image.width, height: image.height }));
+  return { svg, width: layout.width, height: layout.height, scale, outputWidth, outputHeight, scene, canvasBackground, doc, root, fonts: fm, warnings, net, idMap, sheets, resolveImage, opts, timings, resources, deadline };
 }
 
 const uaSheetCache = new Map();
@@ -232,4 +279,90 @@ async function preloadImages(doc, net, warn, cache) {
       warn({ code: 'image', message: `Imagen no cargada (${url}): ${e.message}` });
     }
   }));
+}
+
+function validateRenderOptions(opts) {
+  for (const key of ['width', 'height']) {
+    const value = opts[key];
+    if (value == null || (key === 'height' && value === 'auto')) continue;
+    if (!Number.isFinite(Number(value)) || Number(value) <= 0) {
+      throw new TypeError(`${key} debe ser un número finito mayor que cero`);
+    }
+  }
+  if (opts.scale != null && (!Number.isFinite(Number(opts.scale)) || Number(opts.scale) <= 0)) {
+    throw new TypeError('scale debe ser un número finito mayor que cero');
+  }
+  if (opts.devicePixelRatio != null && (!Number.isFinite(Number(opts.devicePixelRatio)) || Number(opts.devicePixelRatio) <= 0)) {
+    throw new TypeError('devicePixelRatio debe ser un número finito mayor que cero');
+  }
+  if (opts.scale != null && opts.devicePixelRatio != null && Number(opts.scale) !== Number(opts.devicePixelRatio)) {
+    throw new TypeError('scale y devicePixelRatio no pueden tener valores distintos');
+  }
+  for (const key of ['outputWidth', 'outputHeight']) {
+    if (opts[key] != null && (!Number.isSafeInteger(Number(opts[key])) || Number(opts[key]) <= 0)) {
+      throw new TypeError(`${key} debe ser un entero positivo`);
+    }
+  }
+  if (opts.preset != null && !DIMENSION_PRESETS[opts.preset]) {
+    throw new TypeError(`Preset de dimensiones no válido: ${opts.preset}`);
+  }
+  if (opts.timeoutMs != null && (!Number.isFinite(Number(opts.timeoutMs)) || Number(opts.timeoutMs) <= 0)) {
+    throw new TypeError('timeoutMs debe ser un número finito mayor que cero');
+  }
+  for (const key of ['maxPixels', 'maxFrames']) {
+    const value = opts[key];
+    if (value != null && (!Number.isSafeInteger(Number(value)) || Number(value) <= 0)) {
+      throw new TypeError(`${key} debe ser un entero positivo`);
+    }
+  }
+  const compression = opts.png?.compressionLevel;
+  if (compression != null && (!Number.isInteger(Number(compression)) || Number(compression) < 0 || Number(compression) > 9)) {
+    throw new TypeError('png.compressionLevel debe ser un entero de 0 a 9');
+  }
+  const webp = opts.webp || {};
+  if (webp.method != null && (!Number.isInteger(Number(webp.method)) || Number(webp.method) < 0 || Number(webp.method) > 6)) {
+    throw new TypeError('webp.method debe ser un entero de 0 a 6');
+  }
+  if (webp.nearLossless != null && (!Number.isFinite(Number(webp.nearLossless)) || Number(webp.nearLossless) < 0 || Number(webp.nearLossless) > 100)) {
+    throw new TypeError('webp.nearLossless debe estar entre 0 y 100');
+  }
+  const apngColors = opts.apng?.colors;
+  if (apngColors != null && (!Number.isInteger(Number(apngColors)) || (Number(apngColors) !== 0 && (Number(apngColors) < 2 || Number(apngColors) > 256)))) {
+    throw new TypeError('apng.colors debe ser 0 o un entero de 2 a 256');
+  }
+  if (opts.animate && typeof opts.animate === 'object') {
+    const { fps, duration, loop, time } = opts.animate;
+    if (fps != null && (!Number.isFinite(Number(fps)) || Number(fps) <= 0 || Number(fps) > 60)) {
+      throw new TypeError('animate.fps debe estar entre 0 y 60');
+    }
+    if (duration != null && (!Number.isFinite(Number(duration)) || Number(duration) <= 0 || Number(duration) > 60)) {
+      throw new TypeError('animate.duration debe estar entre 0 y 60');
+    }
+    if (loop != null && (!Number.isInteger(Number(loop)) || Number(loop) < -1)) {
+      throw new TypeError('animate.loop debe ser -1 o un entero no negativo');
+    }
+    if (time != null && !Number.isFinite(Number(time))) {
+      throw new TypeError('animate.time debe ser un número finito');
+    }
+  }
+}
+
+
+function validateSvgMarkup(source, doc, warn) {
+  const svgOpenings = [...String(source).matchAll(/<svg\b([^>]*)>/gi)];
+  const unclosed = svgOpenings.filter(match => !/\/\s*$/.test(match[1]) && !String(source).slice(match.index + match[0].length).match(/<\/svg\s*>/i));
+  if (unclosed.length) warn({ code: 'invalid-svg', message: 'SVG incompleto: falta una etiqueta </svg> de cierre' });
+
+  const ids = new Set();
+  walk(doc, node => {
+    if (node.type === 'tag' && node.attribs?.id) ids.add(node.attribs.id);
+  });
+  walk(doc, node => {
+    if (node.type !== 'tag') return;
+    for (const [name, value] of Object.entries(node.attribs || {})) {
+      for (const match of String(value).matchAll(/url\(\s*['\"]?#([^)'\"]+)['\"]?\s*\)/gi)) {
+        if (!ids.has(match[1])) warn({ code: 'svg-reference', message: `<${node.name}> ${name} refiere a #${match[1]}, que no existe` });
+      }
+    }
+  });
 }

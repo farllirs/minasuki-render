@@ -1,6 +1,6 @@
 // Uso: node examples/frames.mjs
 import { writeFile } from 'node:fs/promises';
-import { render, renderFrames } from '../src/index.js';
+import { render, renderAnimation, renderFrames } from '../src/index.js';
 
 const html = `
   <div style="width:320px;height:180px;display:flex;align-items:center;justify-content:center;background:#111;font-family:Inter">
@@ -14,4 +14,7 @@ const gif = await render(html, { width: 320, height: 180, format: 'gif', animate
 await writeFile(new URL('./out/frames.gif', import.meta.url), gif);
 
 const frames = await renderFrames(html, { width: 320, height: 180, animate: { fps: 12, duration: 1 } });
+const encodedFrames = await renderAnimation(frames);
+await writeFile(new URL('./out/frames-from-rgba.gif', import.meta.url), encodedFrames);
 console.log('examples/out/frames.gif', gif.length, 'bytes ·', frames.frames.length, 'frames');
+console.log('examples/out/frames-from-rgba.gif', encodedFrames.length, 'bytes · encoded from RGBA frames');

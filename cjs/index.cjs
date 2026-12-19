@@ -32,10 +32,24 @@ async function renderFrames(input, opts = {}) {
   return m.renderFrames(input, opts);
 }
 
+async function renderDetailed(input, opts = {}) {
+  await flushFonts();
+  const m = await lib();
+  return m.renderDetailed(input, opts);
+}
+
+async function renderAnimation(input, opts = {}) {
+  await flushFonts();
+  const m = await lib();
+  return m.renderAnimation(input, opts);
+}
+
 function createRenderer(defaults = {}) {
   return {
     render: (input, opts = {}) => render(input, { ...defaults, ...opts }),
     renderFrames: (input, opts = {}) => renderFrames(input, { ...defaults, ...opts }),
+    renderDetailed: (input, opts = {}) => renderDetailed(input, { ...defaults, ...opts }),
+    renderAnimation: (input, opts = {}) => renderAnimation(input, { ...defaults, ...opts, format: opts.format ?? defaults.format ?? 'gif' }),
     registerFont,
     async close() {},
   };
@@ -70,6 +84,6 @@ function defaultPoolSize() {
   return Math.max(1, cores - 1);
 }
 
-const api = { render, renderFrames, createRenderer, registerFont, serve, search, renderDocument, createRenderPool, defaultPoolSize };
+const api = { render, renderFrames, renderDetailed, renderAnimation, createRenderer, registerFont, serve, search, renderDocument, createRenderPool, defaultPoolSize };
 module.exports = api;
 module.exports.default = api;

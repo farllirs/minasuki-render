@@ -22,12 +22,12 @@ const cases = [];
 for (const n of (quick ? [100, 1000] : [100, 1000, 5000])) {
   cases.push({ name: `nodes-${n}`, html: pageWithNodes(n), opts: { width: 800, height: 'auto', warnings: () => {} } });
 }
-for (const tpl of ['welcome', 'perfil', 'levelup']) {
-  const file = path.join(root, 'examples/templates', `${tpl}.html`);
+for (const tpl of ['01-factura', '03-reporte-ejecutivo', '06-ficha-producto']) {
+  const file = path.join(root, 'examples/workers/professional/templates', `${tpl}.html`);
   try {
     const html = await readFile(file, 'utf8');
-    cases.push({ name: `template-${tpl}`, html, opts: { width: 900, height: 'auto', warnings: () => {} } });
-  } catch { /* plantilla ausente */ }
+    cases.push({ name: `professional-${tpl}`, html, opts: { width: 900, height: 'auto', warnings: () => {} } });
+  } catch { /* plantilla profesional ausente */ }
 }
 
 // Calentamiento (carga WASM, fuentes, etc.)

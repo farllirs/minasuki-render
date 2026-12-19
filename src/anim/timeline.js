@@ -34,8 +34,12 @@ export function parseAnimationList(value) {
 export function collectAnimations(doc, keyframes) {
   const anims = [];
   let order = 0;
-  const walk = el => {
+  const walk = (el, parent = null) => {
     const s = el.__s;
+    if (el.name === 'animate' && parent) {
+      const smil = buildSmilAnimation(el, parent, order++);
+      if (smil) anims.push(smil);
+    }
     if (s) {
       let list = parseAnimationList(s['animation'] || '');
       if (!list.length) {
@@ -68,11 +72,34 @@ export function collectAnimations(doc, keyframes) {
         anims.push({ el, ...item, frames, order: order++, hasLayout: frames.some(f => Object.keys(f.decls).some(isLayoutProp)) });
       }
     }
-    for (const c of el.children || []) if (c.type === 'tag') walk(c);
+    for (const c of el.children || []) if (c.type === 'tag') walk(c, el);
   };
   const root = (doc.children || []).find(n => n.type === 'tag');
   if (root) walk(root);
   return anims;
+}
+
+
+function buildSmilAnimation(node, parent, order) {
+  const attrs = node.attribs || {};
+  const property = attrs.attributename || attrs.attributeName;
+  if (!property) return null;
+  const rawValues = attrs.values ? attrs.values.split(';').map(v => v.trim()).filter(Boolean) : [attrs.from, attrs.to].filter(v => v != null);
+  if (!rawValues.length) return null;
+  const values = rawValues.length === 1 ? [rawValues[0], rawValues[0]] : rawValues;
+  const rawTimes = attrs.keytimes ? attrs.keytimes.split(';').map(Number) : attrs.keyTimes?.split(';').map(Number);
+  const frames = values.map((value, i) => ({
+    offset: rawTimes?.[i] != null && Number.isFinite(rawTimes[i]) ? rawTimes[i] * 100 : i * 100 / (values.length - 1),
+    decls: { [property]: value },
+  }));
+  const dur = parseTime(attrs.dur || '0s') || 0;
+  const rep = attrs.repeatcount ?? attrs.repeatCount ?? '1';
+  const iterations = /^(indefinite|infinite)$/i.test(rep) ? Infinity : Math.max(0, parseNumber(rep, 1));
+  return {
+    el: parent, name: null, duration: dur, delay: parseTime(attrs.begin || '0s') || 0,
+    timing: 'linear', iterations, direction: 'normal', fill: /freeze/i.test(attrs.fill || '') ? 'forwards' : 'none',
+    frames, order, hasLayout: false, smil: true,
+  };
 }
 
 function buildFrames(kf) {

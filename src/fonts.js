@@ -50,6 +50,61 @@ const BUNDLED = [
   { family: 'JetBrainsMono', weight: 700, style: 'normal', file: 'JetBrainsMono-Bold.ttf' },
   { family: 'JetBrainsMono', weight: 400, style: 'italic', file: 'JetBrainsMono-Italic.ttf' },
   { family: 'JetBrainsMono', weight: 700, style: 'italic', file: 'JetBrainsMono-BoldItalic.ttf' },
+  { family: "Urbanist", weight: 400, style: 'normal', file: 'Urbanist.ttf' },
+  { family: "Rajdhani", weight: 400, style: 'normal', file: 'Rajdhani.ttf' },
+  { family: "Lato", weight: 400, style: 'normal', file: 'Lato.ttf' },
+  { family: "Lora", weight: 400, style: 'normal', file: 'Lora.ttf' },
+  { family: "Manrope", weight: 400, style: 'normal', file: 'Manrope.ttf' },
+  { family: "Caveat", weight: 400, style: 'normal', file: 'Caveat.ttf' },
+  { family: "Montserrat", weight: 400, style: 'normal', file: 'Montserrat.ttf' },
+  { family: "Nunito", weight: 400, style: 'normal', file: 'Nunito.ttf' },
+  { family: "Oswald", weight: 400, style: 'normal', file: 'Oswald.ttf' },
+  { family: "Raleway", weight: 400, style: 'normal', file: 'Raleway.ttf' },
+  { family: "Rubik", weight: 400, style: 'normal', file: 'Rubik.ttf' },
+  { family: "IBM Plex Mono", weight: 400, style: 'normal', file: 'IBMPlexMono.ttf' },
+  { family: "IBM Plex Sans", weight: 400, style: 'normal', file: 'IBMPlexSans.ttf' },
+  { family: "Playfair Display", weight: 400, style: 'normal', file: 'PlayfairDisplay.ttf' },
+  { family: "Source Sans 3", weight: 400, style: 'normal', file: 'SourceSans3.ttf' },
+  { family: "DM Sans", weight: 400, style: 'normal', file: 'DMSans.ttf' },
+  { family: "DM Mono", weight: 400, style: 'normal', file: 'DMMono.ttf' },
+  { family: "Lexend", weight: 400, style: 'normal', file: 'Lexend.ttf' },
+  { family: "Red Hat Display", weight: 400, style: 'normal', file: 'RedHatDisplay.ttf' },
+  { family: "Plus Jakarta Sans", weight: 400, style: 'normal', file: 'PlusJakartaSans.ttf' },
+  { family: "Bangers", weight: 400, style: 'normal', file: 'Bangers-Regular.ttf' },
+  { family: "Comic Neue", weight: 400, style: 'normal', file: 'ComicNeue-Regular.ttf' },
+  { family: "Press Start 2P", weight: 400, style: 'normal', file: 'PressStart2P-Regular.ttf' },
+  { family: "Silkscreen", weight: 400, style: 'normal', file: 'Silkscreen-Regular.ttf' },
+  { family: "VT323", weight: 400, style: 'normal', file: 'VT323-Regular.ttf' },
+  { family: "Pixelify Sans", weight: 400, style: 'normal', file: 'PixelifySanswght.ttf' },
+  { family: "Audiowide", weight: 400, style: 'normal', file: 'Audiowide-Regular.ttf' },
+  { family: "Oxanium", weight: 400, style: 'normal', file: 'Oxaniumwght.ttf' },
+  { family: "Russo One", weight: 400, style: 'normal', file: 'RussoOne-Regular.ttf' },
+  { family: "Righteous", weight: 400, style: 'normal', file: 'Righteous-Regular.ttf' },
+  { family: "Bungee", weight: 400, style: 'normal', file: 'Bungee-Regular.ttf' },
+  { family: "Chakra Petch", weight: 400, style: 'normal', file: 'ChakraPetch-Regular.ttf' },
+  { family: "Share Tech Mono", weight: 400, style: 'normal', file: 'ShareTechMono-Regular.ttf' },
+  { family: "Space Mono", weight: 400, style: 'normal', file: 'SpaceMono-Regular.ttf' },
+  { family: "Fredoka", weight: 400, style: 'normal', file: 'Fredokawdth-wght.ttf' },
+  { family: "Lilita One", weight: 400, style: 'normal', file: 'LilitaOne-Regular.ttf' },
+  { family: "Jersey10", weight: 400, style: 'normal', file: 'Jersey10-Regular.ttf' },
+  { family: "Boogaloo", weight: 400, style: 'normal', file: 'Boogaloo-Regular.ttf' },
+  { family: "Black Ops One", weight: 400, style: 'normal', file: 'BlackOpsOne-Regular.ttf' },
+  { family: "Tiny5", weight: 400, style: 'normal', file: 'Tiny5BLED-JITT-ROND-wdth-wght.ttf' },
+  { family: "Micro5", weight: 400, style: 'normal', file: 'Micro5-Regular.ttf' },
+  { family: "Sixtyfour", weight: 400, style: 'normal', file: 'SixtyfourBLED-SCAN.ttf' },
+  { family: "Jacquard12", weight: 400, style: 'normal', file: 'Jacquard12-Regular.ttf' },
+  { family: "Jacquard24", weight: 400, style: 'normal', file: 'Jacquard24-Regular.ttf' },
+  { family: "Knewave", weight: 400, style: 'normal', file: 'Knewave-Regular.ttf' },
+  { family: "Bungee Inline", weight: 400, style: 'normal', file: 'BungeeInline-Regular.ttf' },
+  { family: "Bowlby One", weight: 400, style: 'normal', file: 'BowlbyOne-Regular.ttf' },
+  { family: "Bungee Outline", weight: 400, style: 'normal', file: 'BungeeOutline-Regular.ttf' },
+  { family: "BebasNeue", weight: 400, style: 'normal', file: 'BebasNeue-Regular.ttf' },
+  { family: "SpaceGrotesk", weight: 400, style: 'normal', file: 'SpaceGrotesk-Variable.ttf' },
+  { family: "InstrumentSerif", weight: 400, style: 'normal', file: 'InstrumentSerif-Regular.ttf' },
+  { family: "InstrumentSerif", weight: 400, style: 'italic', file: 'InstrumentSerif-Italic.ttf' },
+  { family: "BarlowCondensed", weight: 400, style: 'normal', file: 'BarlowCondensed-Regular.ttf' },
+  { family: "BarlowCondensed", weight: 600, style: 'normal', file: 'BarlowCondensed-SemiBold.ttf' },
+  { family: "Orbitron", weight: 400, style: 'normal', file: 'Orbitron-Variable.ttf' },
 ];
 const BUNDLED_FAMILIES = new Map();
 for (const b of BUNDLED) {
@@ -77,6 +132,7 @@ export class FontManager {
     this.bundledLoaded = false;
     this.loadedFamilies = new Set();
     this.missingGlyphs = new Set();
+    this.reportedFontFallbacks = new Set();
     this.extraFonts = opts.fonts || [];
   }
 
@@ -135,7 +191,7 @@ export class FontManager {
     }
     let font;
     try { font = opentype.parse(buffer); } catch (e) {
-      this.warnings({ code: 'font-parse', message: `Fuente inválida ${family}: ${e.message}` });
+      this.warnings({ code: 'font-parse', family, source, message: `Fuente inválida ${family} (${source || 'inline'}): ${e.message}` });
       return null;
     }
     const face = {
@@ -144,6 +200,7 @@ export class FontManager {
       style: styleNorm,
       font,
       data: buffer,
+      source,
       key,
       syntheticBold: false,
       syntheticItalic: false,
@@ -157,6 +214,7 @@ export class FontManager {
     const family = spec.name || spec.family;
     if (!family) throw new Error('registerFont requiere name');
     let data = spec.data;
+    const source = spec.path || spec.url || 'inline';
     if (!data && spec.path) data = readFileSync(spec.path);
     if (!data && spec.url) {
       const res = await spec.fetchFn?.(spec.url);
@@ -164,7 +222,15 @@ export class FontManager {
       data = res.data;
     }
     if (!data) throw new Error('registerFont requiere data, path o url');
-    return this.addFace({ family, weight: spec.weight, style: spec.style, data, source: spec.path || spec.url || 'inline' });
+    if (isWoff2(data, source)) data = await decompressWoff2(data);
+    const face = this.addFace({ family, weight: spec.weight, style: spec.style, data, source });
+    if (!face && spec.required) {
+      const error = new Error(`No se pudo cargar la fuente obligatoria ${family} (${source})`);
+      error.code = 'FONT_REQUIRED';
+      throw error;
+    }
+    if (face) this.warnings({ code: 'font-loaded', family, source, weight: face.weight });
+    return face;
   }
 
   async registerFontFace(ff, fetchFn) {
@@ -176,11 +242,9 @@ export class FontManager {
         const res = await fetchFn(url);
         if (!res || res.status >= 400) continue;
         buffer = res.data;
-        if (src.format === 'woff2' || /\.woff2($|\?)/i.test(url) || (res.contentType || '').includes('woff2')) {
+        if (isWoff2(buffer, url, src.format, res.contentType)) {
           try {
-            const { decompress } = await import('wawoff2');
-            const out = await decompress(new Uint8Array(buffer));
-            buffer = out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
+            buffer = await decompressWoff2(buffer);
           } catch (e) {
             this.warnings({ code: 'font-woff2', message: `WOFF2 no se pudo descomprimir (${url}): ${e.message}` });
             buffer = null;
@@ -202,21 +266,40 @@ export class FontManager {
       this.warnings({ code: 'font-face', message: `@font-face ${ff.family} sin archivo utilizable` });
       return;
     }
-    this.addFace({ family: ff.family, weight: ff.weight, style: ff.style, data: buffer, source: ff.srcs?.[0]?.url });
+    const source = ff.srcs?.[0]?.url;
+    const face = this.addFace({ family: ff.family, weight: ff.weight, style: ff.style, data: buffer, source });
+    if (face) this.warnings({ code: 'font-loaded', family: ff.family, source, weight: face.weight });
   }
 
   familyFor(familyList) {
     const names = parseFamilyList(familyList);
+    let missing = null;
     for (const name of names) {
       let mappedName = name;
       for (const [re, mapped] of GENERIC_MAP) if (re.test(name)) { mappedName = mapped; break; }
       this.ensureFamily(mappedName);
-      if (BUNDLED_FAMILIES.has(mappedName.toLowerCase())) return BUNDLED_FAMILIES.get(mappedName.toLowerCase())[0].family;
+      if (BUNDLED_FAMILIES.has(mappedName.toLowerCase())) {
+        const family = BUNDLED_FAMILIES.get(mappedName.toLowerCase())[0].family;
+        if (missing) this.warnFontFallback(missing, family);
+        return family;
+      }
       const found = this.faces.find(f => f.family.toLowerCase() === name.toLowerCase());
-      if (found) return found.family;
+      if (found) {
+        if (missing) this.warnFontFallback(missing, found.family);
+        return found.family;
+      }
+      if (!missing) missing = name;
     }
     this.ensureFamily('Inter');
+    if (missing) this.warnFontFallback(missing, 'Inter');
     return 'Inter';
+  }
+
+  warnFontFallback(requested, fallback) {
+    const key = `${requested.toLowerCase()}|${fallback.toLowerCase()}`;
+    if (this.reportedFontFallbacks.has(key)) return;
+    this.reportedFontFallbacks.add(key);
+    this.warnings({ code: 'font-fallback', family: requested, fallback, message: `Fuente ${requested} no disponible; se usa ${fallback}` });
   }
 
   resolve(familyList, weight = '400', style = 'normal') {
@@ -350,4 +433,29 @@ export class FontManager {
 
 function closeRun(run, size, ls, fm) {
   return { text: run.text, face: run.face, width: fm.measure(run.text, run.face, size, ls) };
+}
+
+function isWoff2(data, source = '', format = '', contentType = '') {
+  const bytes = data instanceof ArrayBuffer
+    ? new Uint8Array(data, 0, Math.min(data.byteLength, 4))
+    : ArrayBuffer.isView(data)
+      ? new Uint8Array(data.buffer, data.byteOffset, Math.min(data.byteLength, 4))
+      : Buffer.isBuffer(data) ? data.subarray(0, 4) : [];
+  return String(format).toLowerCase() === 'woff2'
+    || String(contentType).toLowerCase().includes('woff2')
+    || /\.woff2(?:$|[?#])/i.test(String(source))
+    || (bytes[0] === 0x77 && bytes[1] === 0x4f && bytes[2] === 0x46 && bytes[3] === 0x32);
+}
+
+async function decompressWoff2(data) {
+  const woff2 = await import('wawoff2');
+  const decompress = woff2.decompress || woff2.default?.decompress || woff2.default;
+  if (typeof decompress !== 'function') throw new TypeError('wawoff2 no exporta una función decompress compatible');
+  const bytes = data instanceof ArrayBuffer
+    ? new Uint8Array(data)
+    : ArrayBuffer.isView(data)
+      ? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+      : new Uint8Array(data);
+  const out = await decompress(bytes);
+  return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
 }

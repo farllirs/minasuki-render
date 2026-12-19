@@ -2,7 +2,7 @@ import { parseLength, parseColor, parseNumber, tokens } from '../css/values.js';
 import { paintBackground, element, esc, elementToSvg } from './background.js';
 import { paintLines } from './text.js';
 import { parseTransform, parseRadii, roundedRectPath, parseFilter, opacityOf, shadowSpecs } from './effects.js';
-import { serialize } from '../dom.js';
+import { serializeAnimated } from '../dom.js';
 
 export function createPaintContext(ctx = {}) {
   const c = {
@@ -156,7 +156,7 @@ function paintReplaced(box, x, y, w, h, ctx) {
   }
   if (tag === 'svg') {
     let inner = '';
-    try { inner = (box.el.children || []).map(c => serialize(c)).join(''); } catch { inner = ''; }
+    try { inner = (box.el.children || []).map(c => serializeAnimated(c)).join(''); } catch { inner = ''; }
     const vb = box.el.attribs?.viewBox || box.el.attribs?.viewbox || `0 0 ${infoSize(box).w} ${infoSize(box).h}`;
     return [{ raw: `<svg x="${x}" y="${y}" width="${Math.max(0, w)}" height="${Math.max(0, h)}" viewBox="${esc(vb)}" preserveAspectRatio="xMidYMid meet">${inner}</svg>` }];
   }
